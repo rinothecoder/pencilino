@@ -4,7 +4,7 @@ Tags: frontend editing, ai, custom theme, content editing, client editing
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.3.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,7 +32,7 @@ It is made for custom WordPress themes built by an AI coding agent such as Codex
 * **Templates:** see every template of the theme and where it is used
 * **Change log:** who changed what, where and when, with before and after
 * **Access:** choose which user roles may edit on the website
-* Works with your SEO plugin: Rank Math and Yoast SEO get the text of your real pages for their content checks, also when you install them later
+* Works with your SEO plugin: Rank Math, Yoast SEO and SEOPress get the text of your real pages for their content checks, also when you install them later
 
 **Good to know**
 
@@ -81,6 +81,34 @@ Yes. Each field has a stable ID, and a saved value always wins over the theme's 
 Install Pencilino from WordPress.org and activate it. Pencilino asks you to deactivate the old version: click the button, then delete "Pencilino by Rino". Your content, change log and comments stay. Users with the old Clients role become Editors with Focus mode.
 
 == Changelog ==
+
+= 2.3.8 =
+* New: SEOPress now gets the text of the rendered page, so its word count and content checks work on Pencilino pages, like Rank Math and Yoast SEO. SEOPress no longer shows a false warning about too little text.
+* New: the AI instructions have a Custom fields section, so agents build clean edit screens for custom fields (alignment, one input height, real repeaters with reordering, image fields) and check the front end when the setup of fields changes.
+
+= 2.3.7 =
+* Improved: the Templates tab now reads at most 500 pages per template, so it stays fast on very large websites.
+
+= 2.3.6 =
+* Changed: the AI instructions no longer ask which SEO plugin to use or install one. If an SEO plugin is active the agent fills in titles and descriptions, and if none is active it only says so in its final report.
+
+= 2.3.5 =
+* Changed: the AI instructions no longer ask which navigation approach to use. Agents always build the navigation with WordPress menus, and style the menu output for complex designs such as mega menus.
+
+= 2.3.4 =
+* New: a Migration tab in the AI instructions, with the rules agents follow when you ask them to convert an existing website (Elementor, Divi, Bricks, Gutenberg or another pagebuilder) to Pencilino. It is only used for conversions, so new websites ignore it.
+
+= 2.3.3 =
+* Fixed: when an image that a page still uses is deleted from the Media Library, editors now see an empty placeholder in its place. You can click it and choose a new image, instead of the spot becoming uneditable. Visitors still see nothing.
+* Fixed: the Media Library popup on the website no longer takes over the theme's light text colour, which made its title, labels and image names almost unreadable on themes with light text.
+* Improved: choosing an image with Use image now saves it straight away, so there is no separate Save click.
+* Improved: the AI instructions now tell agents to give existing image fields without an aspect ratio one that matches the current frame, so replacing an image no longer changes the layout.
+
+= 2.3.2 =
+* Improved: the flexible sections instructions also cover a flexible area inside an existing template (for example below fixed sections on the About page), and keep all section types in one place.
+
+= 2.3.1 =
+* New: the AI instructions explain how to build flexible sections with ACF Pro or Secure Custom Fields (Flexible Content), so clients can add, remove and reorder predefined sections on a page. The agent only builds them when you ask for it.
 
 = 2.3.0 =
 * New: bulk actions for comments. Tick comments or use Select all (it covers every page) to resolve many at once, or to reopen or delete resolved comments in one go. Resolve, Reopen and Delete on a single comment work instantly, without a page reload.

@@ -429,7 +429,7 @@ final class Pencil_Templates {
 				'post_type'     => 'page',
 				'post_status'   => self::PAGE_STATUSES,
 				'name'          => $slug,
-				'numberposts'   => -1,
+				'numberposts'   => 500,
 				'no_found_rows' => true,
 			)
 		);
@@ -543,7 +543,7 @@ final class Pencil_Templates {
 				'post_status'   => self::PAGE_STATUSES,
 				'meta_key'      => '_wp_page_template', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Admin-only Templates tab.
 				'meta_value'    => $file, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Admin-only Templates tab.
-				'numberposts'   => -1,
+				'numberposts'   => 500,
 				'orderby'       => 'title',
 				'order'         => 'ASC',
 				'no_found_rows' => true,

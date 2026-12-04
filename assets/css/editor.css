@@ -616,3 +616,8 @@ a.pencil-popup__button{display:inline-flex;align-items:center;justify-content:ce
 .pencil-comment-marker--other{background:var(--pencil-muted)}
 .pencil-comment-marker--other:focus-visible{outline-color:var(--pencil-muted)}
 .pencil-modal__frame[hidden]{display:none}
+.pencil-field--image-missing{display:block;width:100%;min-height:120px;height:auto;background:rgba(127,127,127,.12);outline:1px dashed rgba(127,127,127,.5);outline-offset:-1px}
+
+/* The frontend Media Library is white, so give it WordPress's own dark text instead of the theme's body colour. */
+.media-modal{color:#1d2327;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.media-modal h1,.media-modal h2,.media-modal h3{font-family:inherit;color:inherit}

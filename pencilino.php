@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Pencilino
  * Description: Frontend content editing for AI-built WordPress themes. The theme owns the design, your client edits the words and images.
- * Version: 2.3.0
+ * Version: 2.3.8
  * Plugin URI: https://wordpress.org/plugins/pencilino/
  * Author: Rino de Boer
  * Text Domain: pencilino
@@ -72,7 +72,7 @@ if ( defined( 'PENCIL_VERSION' ) || class_exists( 'Pencil_Admin', false ) ) {
 	return;
 }
 
-define( 'PENCIL_VERSION', '2.3.0' );
+define( 'PENCIL_VERSION', '2.3.8' );
 define( 'PENCIL_PLUGIN_FILE', __FILE__ );
 define( 'PENCIL_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 define( 'PENCIL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

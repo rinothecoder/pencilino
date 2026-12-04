@@ -18,12 +18,14 @@ These instructions change over time. Every time you change an existing Pencilino
 
 Every Pencilino theme starts through one of two paths. Determine which path applies before coding. If the user has not made it clear, ask them to choose.
 
+Converting an existing website is a separate case that only applies when the user asks for it. When it does, also follow Converting an existing website below.
+
 ### Path 1: Start from an idea
 
 Use this path when there is no finished HTML template. Work from the user's design brief, content, brand assets, references, and functional requirements.
 
 1. Inspect everything the user supplied and the existing WordPress installation.
-2. Confirm the intended pages, primary action, navigation approach, dynamic content, integrations, and important design constraints.
+2. Confirm the intended pages, primary action, dynamic content, integrations, and important design constraints.
 3. Create the information architecture and visual direction before building when those decisions are not already defined.
 4. Build the custom theme and its responsive behaviour directly in WordPress.
 5. Apply the complete Pencilino contract in this document from the first field onward.
@@ -60,7 +62,7 @@ Before you start building, check whether the site needs any of these. Look at th
 - bookings or appointments;
 - memberships or online courses.
 
-If it does, always ask the user which plugins they want to use, unless they already told you. Users may already have a license or a favourite. Every site also needs an SEO plugin, and a site with custom code needs a snippet plugin (see Site functionality outside the theme), so include those too, unless one is already active. Check the active plugins first and name them in your question. Ask about everything the site needs in one question, so the user does not get several in a row. For example:
+If it does, always ask the user which plugins they want to use, unless they already told you. Users may already have a license or a favourite. A site with custom code also needs a snippet plugin (see Site functionality outside the theme), so include that too, unless one is already active. Check the active plugins first and name them in your question. Ask about everything the site needs in one question, so the user does not get several in a row. For example:
 
 > This site needs a team overview, a contact form and a shop. Which plugins do you want to use for these?
 >
@@ -69,7 +71,6 @@ If it does, always ask the user which plugins they want to use, unless they alre
 > - **Shop:** which shop plugin do you want to use, such as WooCommerce, SureCart, FluentCart or Easy Digital Downloads (mainly for digital products)? If you are not sure, tell me what you sell (physical products, digital products, subscriptions) and I will suggest one.
 > - **Bookings (appointments):** which booking plugin do you want to use, such as FluentBooking or Amelia?
 > - **Members area or courses:** which plugin do you want to use, such as MemberPress, LearnDash or FluentCommunity?
-> - **SEO:** which SEO plugin do you want to use, such as Rank Math, Yoast SEO or The SEO Framework?
 > - **Custom code:** I will put the custom code of this site (such as the team post type) in a snippet plugin, so you can see every piece and switch it off. Which one do you want to use, such as FluentSnippet, WPCode or Code Snippets?
 
 Only ask about the items the site needs.
@@ -77,7 +78,7 @@ Only ask about the items the site needs.
 **Custom post types and fields**
 
 - **A plugin:** check that it is installed and active, then create the post type, taxonomies and fields with that plugin, so the client manages them where they expect.
-- **Standard WordPress:** register the post type and taxonomies with `register_post_type()` and `register_taxonomy()`, register custom fields with `register_post_meta()` and give them a meta box on the edit screen. Put this code in a snippet, not in the theme (see Site functionality outside the theme). Link those fields in managed regions with `name:<name attribute>`.
+- **Standard WordPress:** register the post type and taxonomies with `register_post_type()` and `register_taxonomy()`, register custom fields with `register_post_meta()` and give them a meta box on the edit screen. Put this code in a snippet, not in the theme (see Site functionality outside the theme). Build the edit screen for the fields as described in Custom fields on the edit screen. Link those fields in managed regions with `name:<name attribute>`.
 
 **Forms**
 
@@ -104,7 +105,7 @@ Only ask about the items the site needs.
 
 **SEO**
 
-- Install and activate the chosen SEO plugin before you build, so it is there from the start. See the SEO section for what the theme does and does not do.
+- Do not ask about an SEO plugin and do not install one. The user can add one whenever they want. See the SEO section for what the theme does and does not do.
 
 **For all of these**
 
@@ -135,6 +136,107 @@ How to add snippets:
 - If the user does not want a snippet plugin, put the same code in one small site plugin (`{site-slug}-site`) with one file per feature.
 
 When you change an existing theme that still registers post types or handles forms in theme code, move that code to snippets as part of your change. Keep post type and taxonomy names, field keys and form field names exactly the same, so no content is lost. Make a backup first, check that the site works the same, and report it in your summary.
+
+## Custom fields on the edit screen
+
+This section is for fields you build by hand, so when no field plugin such as ACF, Secure Custom Fields or JetEngine owns them. If one of those plugins is active, create the fields with it and follow the rules below for names, labels, help text, widths and checks as far as the plugin allows. Do not switch to another field plugin or add one unless the user asks.
+
+The goal is an edit screen that is as good as ACF out of the box: aligned, consistent and easy to use. The user should not have to ask for alignment, sizes or repeaters.
+
+**Where the code goes**
+
+- Use three kinds of snippets (see Site functionality outside the theme): one CSS snippet for the shared look, one JavaScript snippet for the repeater, media picker and conditional fields, and one PHP snippet per field group that registers and draws the fields. Make the CSS and JavaScript snippets once, name them clearly (for example Fields admin style and Fields admin scripts), and reuse them for every field group.
+- Run the CSS and JavaScript snippets in the admin only, on edit screens only. Use the sortable script that WordPress already ships (`jquery-ui-sortable`) and do not add a library.
+- If the snippet plugin has no CSS or JavaScript type, print the same code from the shared PHP snippet on `admin_enqueue_scripts`, on edit screens only.
+- Never put this code in the theme.
+
+**Structure and hierarchy**
+
+- Group related fields in sections with a title, such as Listing or Photos and agent message, and a thin divider line under the title.
+- Use three text levels and keep the order clear: section title (16px, semibold), field label (13px, semibold), help text (12px, muted). A sub-item is always smaller than the item it sits under. Nothing is smaller than 12px.
+- Every field has a label above the input. Add help text only when it adds something, such as a format, a unit or where the value shows up. Never use a placeholder instead of a label. Mark required fields.
+- Single fields (text, number, select, link and so on): the label sits directly on top of the input and the help text goes below the input, never between label and input. That keeps the labels and inputs of fields in one row aligned, also when only some of them have help text. Keep labels short enough for one line.
+- Full-width blocks (repeaters, galleries, rich text): the help text goes under the label, above the field, because the help explains how to use the whole block.
+- Put the fields in the order an editor thinks in (what the page is about first, details after), not in the order the code was written.
+- Do not use tabs or accordions unless the user asks for them.
+
+**Layout**
+
+- Choose the columns of each row from its content, from one to four. Short values (numbers, status, type, price) get narrow columns, long values (title, address, message) get wide ones. Fields do not have to sit in a fixed grid and rows do not have to match each other.
+- Inputs in one row share the same top edge, also when only some of the fields have help text.
+- Below 782px every row becomes one column.
+
+**Look**
+
+- Use the WordPress admin colours only: the accent from the user's admin colour scheme (`var(--wp-admin-theme-color)`) and the standard admin greys. Do not add new colours.
+- Every input, number input and select has the same height. Set it once as a variable in the CSS snippet, with 36px as the default. Buttons next to an input use that height too. Text areas are taller by nature.
+- Use one corner radius, set once as a variable, for inputs, selects, buttons, boxes and repeater rows. Do not mix square and rounded corners.
+- No box inside a box. The field group is the only panel, and fields sit directly on it.
+- Icons are 16px, set with one variable that every icon uses.
+
+**Repeaters**
+
+- A repeater is always an editable list. Each row has a drag handle, its fields and a delete button. Below the list is an Add item button. An empty list shows a short empty state with the same button.
+- The drag handle is one clean icon of six dots (two columns of three). Rows also have up and down buttons, so reordering works with a keyboard.
+- Deleting a row can be undone (a short Undo message) or asks for confirmation. Rows can be duplicated. Set a minimum and maximum number of rows when it matters. Long rows can collapse, with the first field as the row title.
+- The delete button is a plain small icon button (a bin or a cross) without underline or link styling, in the same place on every row. A repeater of question and answer pairs, or of similar items, keeps each item in one row with its fields side by side.
+- The rows are white rows with a thin border directly on the panel. Do not put a grey box around the list.
+- Save the rows as one ordered array in one meta key, renumber them on save and drop empty rows.
+- Never build a list as one textarea with a line per item, or as numbered inputs such as Feature 1 and Feature 2.
+
+**Images, files and galleries**
+
+- An image field shows the thumbnail on the left. Next to it, side by side and centred vertically, sit the Choose image button and a Remove link. An empty field shows a placeholder of the same size. Use the same pattern for every image field.
+- Use the WordPress Media Library and save the attachment ID. Alt text stays in the Media Library.
+- A gallery shows small thumbnails in a row that can be reordered by dragging, with one remove button per image and one Choose photos button.
+
+**Other field types**
+
+- Link: URL, link text and an open in a new tab checkbox, in one row.
+- Rich text: a WordPress editor with a minimal toolbar, as wide as the other fields.
+- Number: a numeric input with min, max and step, in a narrow column. Put the unit in the label or help text.
+- Select, radio and toggle: native WordPress controls at the standard input height.
+- Relationships (for example the neighbourhoods of a property, or the properties of an agent): use a searchable picker with checkboxes, or a single dropdown when only one item is allowed. Never use a text field with comma separated names. Store the post or term IDs. Let the editor set the relation from the side where they expect it, and show the related items on both sides when that makes sense. When a text field becomes a relationship, migrate the existing values as described below.
+- Searchable pickers: the search box sits at the top of the dropdown, outside the scrolling list, with the same padding around it as the list rows. The list scrolls below it and never runs behind the search box, so the first row is fully visible. Rows have one fixed height, with the checkbox and the text centred vertically on the same line, and extra info (such as an area or an owner) in muted smaller text. The closed field shows how many items are selected. Close the dropdown with Escape and a click outside.
+- Conditional fields: show or hide a field based on another field. Hidden fields are not required and keep their saved value.
+
+**Data and safety**
+
+- Register every field with `register_post_meta()`, with a type, a default, a `sanitize_callback`, an `auth_callback` and `show_in_rest`.
+- On save, check the nonce and the capability. Skip autosaves and revisions, and never overwrite a value with an empty one because the field was not on the screen. Sanitize by type and escape on output.
+- Keep the `name` attribute of every input stable, because Pencilino links managed regions with `name:<name attribute>`.
+- Templates stay quiet when a field is empty and use `function_exists()` or `post_type_exists()` checks, so the site works when a snippet is switched off.
+- The fields work in the block editor (Meta Boxes panel) and in the classic editor.
+- The meta box with the fields always sits directly below the content editor, above the boxes of every other plugin (SEO, forms, analytics and so on), whichever plugins are active. Register it in the main column (`normal`) with priority `high` on `add_meta_boxes` at priority 1. To make that hold even when a user has already moved boxes, also filter `get_user_option_meta-box-order_{post type}` and put the box id first in the `normal` list, followed by the rest of the saved order. Check it on a post type with an SEO plugin active. The content of the page comes first, the extras come after.
+
+**Post types, templates and global values**
+
+- Name post types and taxonomies properly from the start, in the language of the site and in the singular and plural a visitor would expect. The slugs show in URLs and breadcrumbs, and renaming later needs a migration and, on a live site, 301 redirects.
+- Do not assume that every post type needs its own pages. For each custom post type, ask the user whether visitors should open a page per item or whether the items only show inside other pages. For each taxonomy and for the blog categories, ask whether visitors need an archive page that lists the items. Build single and archive templates only for the ones the user wants, make those post types and taxonomies public with a clean rewrite, and check that every link to them goes to the right URL and not to the home page.
+- Values that show in more than one place, such as phone number, email, address, opening hours and social links, are saved once on an options page and read from there by every template. Replace all hard-coded copies of those values. Do not hide the options page under Settings: give it its own item in the admin menu, placed directly after the post types (use a `position` just after the highest post type menu position) and styled like the other field screens. If ACF or Secure Custom Fields is active, create it with that plugin in the same place.
+
+**When the setup of the fields changes**
+
+When you rename, remove, split or merge a field, rename a post type or taxonomy, change a type, or change a structure (for example from a text field to a repeater), the existing content must keep working on the front end and in the editor. Never rename a meta key without migrating its data.
+
+1. Make a backup first.
+2. Find every place that uses the field: templates, template parts, snippets, managed regions, admin columns, structured data and search or filter code.
+3. Migrate the saved values with a one-time snippet, per post, from the old key or format to the new one. Only fill the new value when it is still empty, and keep the old values until everything is checked.
+4. Update every place that uses the field.
+5. Check the front end of every page or post of every affected post type against how it looked before: text, images, repeater items and their order. Also open them in the editor, save and reload.
+6. Remove the migration snippet when it has run. Remove the old values only after the user confirms. Report what changed in your summary.
+
+**Checks before you finish**
+
+For every post type with custom fields, open one entry and add, delete, duplicate and reorder rows, choose and remove an image, save and reload. Everything must persist. Also check that:
+
+- all inputs have the same height, the text levels are in the right order and the corners match;
+- there is no box inside a box;
+- the screen works at 782px wide and below;
+- there are no PHP notices and no errors in the browser console;
+- the front end shows every value, and the site still works with the snippets switched off.
+
+When you check the front end, bypass or purge the page cache first (for example with a query string such as `?nocache=1`, or by clearing the cache), so you do not judge an old version of the page.
 
 ## Pencilino theme compatibility contract
 
@@ -243,7 +345,7 @@ Content continuity depends on stable field IDs and Pencilino storage. It does no
 6. Use semantic HTML and keep the markup around Pencilino helper calls under theme control.
 7. Do not add editor-only interfaces for visitors; Pencilino handles edit-mode metadata and assets.
 8. Import every static client-facing image into the WordPress Media Library and render it through a stable Pencilino image field. Never leave such images in the theme directory.
-9. Give every Pencilino image field a design-defined aspect ratio and enforce a fixed image frame. Replacing an image must never change the component's dimensions or page layout.
+9. Give every Pencilino image field a design-defined aspect ratio and enforce a fixed image frame. Replacing an image must never change the component's dimensions or page layout. When an existing theme has an image field without an aspect ratio, add one that matches how the frame looks now, so the design stays the same.
 10. Create a normal WordPress Page record for every public page. A theme template by itself is not a complete page.
 11. Make the homepage a real published Page and assign it as the static front page in WordPress.
 12. Do not use Gutenberg block content to build Pencilino-managed page layouts.
@@ -299,7 +401,7 @@ To scope a field to its page, pass `'scope' => 'page'` to every Pencilino helper
 
 A theme is not finished with only its pages. Also give the theme a template for each of these, styled with the same design system, so the site never falls back to the plain WordPress look:
 
-- `404.php`: a friendly message and a link back to the homepage.
+- `404.php`: a friendly message and a link back to the homepage. Match the tone of the rest of the site. Add a light joke or a playful line only when the brand is playful, and keep it plain and helpful when the brand is serious or professional. Do not add a search form, a list of pages or other extras to the 404 page unless the user asks for them.
 - `search.php` and the search form: the results, and a clear message when nothing is found.
 - `home.php`: the blog index, only when the site has posts. A site without a blog does not need it.
 - `single.php`, `archive.php` and pagination: only when the site has posts or another content type that visitors can browse.
@@ -308,27 +410,18 @@ The text on these templates follows the same ownership rules as everything else:
 
 ## Navigation
 
-Confirm which navigation approach the user wants before implementing it. Pencilino supports both approaches.
-
-### Theme-defined navigation
-
-Use this for a tightly controlled, fully agentic site where navigation structure belongs to the theme.
-
-- Create every destination as a real WordPress Page.
-- Generate internal URLs with `home_url()`, `get_permalink()`, or other WordPress URL functions. Never hardcode the site's domain.
-- Render static navigation labels with stable `pencilino_text()` fields through the theme's safe wrapper.
-- Use `pencilino_button()` when both the label and URL should be client-editable. It outputs an anchor and may be styled as a plain text link when appropriate.
-
-### WordPress-managed navigation
-
-Use this when the user wants to manage menu items, labels, URLs, nesting, and order through WordPress.
+Always build the site's navigation with WordPress menus, so the owner can manage items, labels, URLs, nesting, and order in WordPress. Do not ask the user which approach to use.
 
 1. Register named menu locations with `register_nav_menus()`.
 2. Render them with `wp_nav_menu()` using semantic theme-controlled containers and classes.
 3. Create and assign the initial menu through WordPress rather than relying on an accidental page-list fallback.
-4. Treat the menu data as WordPress-owned content. Do not duplicate its labels or URLs in Pencilino fields.
-5. Mark the rendered menu as one WordPress-managed region and link its edit action to the appropriate WordPress menu screen when that screen exists.
-6. Verify that adding, removing, nesting, reordering, and renaming menu items in WordPress updates the frontend correctly.
+4. Create every destination as a real WordPress Page and generate internal URLs with `home_url()`, `get_permalink()`, or other WordPress URL functions. Never hardcode the site's domain.
+5. Treat the menu data as WordPress-owned content. Do not duplicate its labels or URLs in Pencilino fields.
+6. Mark the rendered menu as one WordPress-managed region and link its edit action to the appropriate WordPress menu screen when that screen exists.
+7. For a complex design, such as a mega menu or a different mobile menu, style the output of `wp_nav_menu()` with custom classes, menu item classes, or a walker. Never replace the WordPress menu with hardcoded links.
+8. Verify that adding, removing, nesting, reordering, and renaming menu items in WordPress updates the frontend correctly.
+
+A call-to-action button next to the menu, such as a header button, may use `pencilino_button()` when both its label and URL should be client-editable.
 
 Example registration and rendering:
 
@@ -610,6 +703,30 @@ Examples of managed content:
 
 Do not replace such values with a Pencilino field. Do not save a second copy in Pencilino.
 
+## Flexible sections (only on request)
+
+By default, pages are fixed templates with Pencilino fields. Do not build flexible sections and do not suggest them. Build them only when the user asks for pages the client puts together from predefined sections (add, remove and reorder sections), or asks for Flexible Content by name.
+
+When the user asks for it:
+
+1. **Check the field plugin first.** Flexible Content is part of ACF Pro and Secure Custom Fields (SCF). It is not part of the free version of ACF.
+   - ACF Pro or SCF is active: use its Flexible Content field.
+   - Only the free ACF is active: tell the user that Flexible Content needs ACF Pro, and that Secure Custom Fields is a free alternative that includes it and keeps their existing ACF fields. Let the user choose. Do not switch plugins without their go-ahead.
+   - No field plugin is active: ask whether they want ACF Pro (paid) or Secure Custom Fields (free), and install the one they pick.
+   - Never imitate flexible sections with Pencilino fields, copies of a template, or Gutenberg blocks.
+2. **Ask which section types they need**, unless they already said so (for example text and image, text only, FAQ, call to action). Build only those. A new section type later is a new layout in the field plus its markup where the other section types live.
+3. **Keep the fixed parts fixed.** The header, footer and the parts of the page the user did not ask to make flexible (often the hero) stay Pencilino fields. Only the area the client builds gets the flexible field.
+4. **Place the flexible area where the user asks for it.** There are two setups, and a site can use both:
+   - **A full flexible page:** a page template such as "Flexible sections" that any page can pick in the editor. The client builds the whole page from sections, below any fixed parts the user wants on every flexible page (often a hero).
+   - **A flexible area in an existing template:** below or between fixed sections the user names, for example under the hero and team section of the About page. The fixed sections stay as they are.
+   Use one field group with one Flexible Content field named `sections`, and add a location rule for every template or page that has a flexible area, so the same section types work everywhere. Create the field group in ACF or SCF itself, like any other field group on the site, not in theme code.
+5. **Keep the section types in one place.** When only one template has a flexible area, the section types stay in that template. As soon as a second template gets one, move the loop with all section types into one part, `template-parts/flexible-sections.php`, and load it in every template with a flexible area, so each section type exists once.
+6. **Build every section type** with the design system classes so every section matches the rest of the site. Layout fields hold content (text, image, link, a repeater for items such as FAQ questions). Add choices such as image left or right only when the user asks for them. The design stays the theme's.
+7. **Mark each section as one managed region** with provider `acf`, the page's `edit_url` and `field` set to `acf:sections`. This is the exception to wrapping the smallest value: Pencilino cannot point at one row of a Flexible Content field yet, so a sub field name would outline the same field in the first matching section, not the one that was clicked.
+8. **Fail quietly.** Skip a layout the theme does not know and a section without content. The page still works when Pencilino is switched off, because the content comes straight from ACF or SCF.
+9. **Verify** by adding, removing and reordering sections in the edit screen and checking the result on the front end. In edit mode, clicking a section must open the edit screen with the sections field outlined.
+10. **Tell the user in plain words** which section types the client can use, and that a new type needs a developer or an agent.
+
 ## Content in the block editor (Gutenberg)
 
 This is about content that WordPress owns: the title, text, excerpt and featured image of posts, pages and custom post type entries. The client edits it in the WordPress editor, so write it in a form that editor understands. It does not change the rule that Pencilino-managed page layouts are not built from blocks.
@@ -857,11 +974,11 @@ Pencilino pages keep their content in templates and Pencilino fields, so `post_c
 
 ### The SEO plugin
 
-- Every site gets an SEO plugin. It is part of the plugin question (see Ask which plugins to use). Install and activate the chosen plugin before you build.
+- Do not ask which SEO plugin to use and do not install one. If an SEO plugin is already active, use it as described below. If none is active, say so in one line in your final report, for example: "No SEO plugin is active yet, so there are no meta descriptions or social tags until you install one." Do nothing more about it.
 - The SEO plugin owns titles, meta descriptions, Open Graph and social tags, canonical URLs, robots settings, the sitemap and redirects.
-- Fill in an SEO title (about 60 characters) and a meta description (about 155 characters) for every page in the SEO plugin, written from the real page content. If you have no real text to base them on, leave them empty.
-- Pencilino gives Rank Math and Yoast SEO the text of the rendered page in the editor, so their content analysis works, also when the plugin is installed later. Do not build this yourself. When you change an older theme that has its own version (often `inc/seo.php` with `rank_math_content` or `registerModification`), remove it, so the page text is not counted twice.
-- Older Pencilino versions had their own SEO box, saved in the post meta `_pencil_seo_title` and `_pencil_seo_description`. That box is gone. When you change a site that has values in those fields, copy them into the SEO plugin and tell the user.
+- When an SEO plugin is active, fill in an SEO title (about 60 characters) and a meta description (about 155 characters) for every page in it, written from the real page content. If you have no real text to base them on, leave them empty.
+- Pencilino gives Rank Math, Yoast SEO and SEOPress the text of the rendered page in the editor, so their content analysis works, also when the plugin is installed later. Do not build this yourself. When you change an older theme that has its own version (often `inc/seo.php` with `rank_math_content` or `registerModification`), remove it, so the page text is not counted twice.
+- Older Pencilino versions had their own SEO box, saved in the post meta `_pencil_seo_title` and `_pencil_seo_description`. That box is gone. When you change a site that has values in those fields, copy them into the SEO plugin and tell the user. For SEOPress these are `_seopress_titles_title` and `_seopress_titles_desc`.
 
 ### The theme
 
@@ -933,14 +1050,14 @@ These rules protect the site. They never take a design decision away from the us
 - Existing Pencilino IDs and saved client values remain intact during continued development.
 - No editable Pencilino field duplicates a third-party value.
 - Dynamic and provider-owned values are marked with the correct provider and a verified edit URL.
-- Managed regions wrap the smallest useful value or logical group, not whole cards, loop items, or mixed-owner containers.
+- Managed regions wrap the smallest useful value or logical group, not whole cards, loop items, or mixed-owner containers. Flexible sections are the exception: each section is one region (see Flexible sections).
 - Every managed-region **Edit** action opens the correct provider editing screen.
 - Every managed region passes a `field`, and clicking it outlines that field in the edit screen.
 - The `field` matches what the region shows. Compare the content inside each region with its `field`: a price region gets the price field, a description region the description fields, and so on. A region with the wrong `field` outlines the wrong field, which is worse than a missing one. Click every region once in edit mode and confirm the outlined field is exactly the content the region shows.
 - No element has two classes that set the same property, and variable names and the size scale follow the framework.
 - A private `brand-guide` page exists, matches the current variables and classes, starts with an overview of what is in order and what to improve, and links to the clean-up prompt.
 - No hard-coded colours, fonts, sizes or spacing in the CSS where a variable exists.
-- The chosen navigation approach works: theme-defined links resolve to real pages, or the registered WordPress menu can be edited and reordered successfully.
+- The navigation is a registered WordPress menu, and items can be edited and reordered successfully.
 - The theme has a website-specific name, description, version, author, text domain, and a 1200 × 900 screenshot.
 - With Pencilino temporarily deactivated, every public page still renders its initial content without a fatal error.
 - While logged in, a header with `position: absolute`, `fixed`, or `sticky` starts below the WordPress toolbar on desktop and mobile.
@@ -956,7 +1073,7 @@ These rules protect the site. They never take a design decision away from the us
 - Missing site basics (favicon, share image) are listed in the summary, not invented.
 - Templates remain semantic, accessible, and layout-controlled by the theme.
 - No client editing control can modify design or behaviour.
-- The chosen SEO plugin is active, and every page has an SEO title and description in it (or a deliberate empty one).
+- If an SEO plugin is active, every page has an SEO title and description in it (or a deliberate empty one). If none is active, the final report says so in one line.
 - The theme supports `title-tag`, prints no meta description, Open Graph, canonical or robots tags of its own, and has no SEO bridge code.
 - `wpml-config.xml` is in the theme root, identical to the one in these instructions.
 - The page source prints one `<title>`, one meta description and no duplicate Open Graph tags or structured data.
@@ -999,3 +1116,118 @@ These rules protect the site. They never take a design decision away from the us
 - Build your own bridge to the content analysis of an SEO plugin. Pencilino does that.
 - Register post types, taxonomies or fields, or handle form submissions, in theme code.
 - Write SEO titles or descriptions that are not based on the real page content.
+
+## Converting an existing website
+
+Only follow this section when the user asks you to convert an existing website to Pencilino. For a new theme, skip it. Everything else in these instructions still applies to the theme you build.
+
+### The approach
+
+- Always build a new theme in its own folder, next to the old one. Never edit or delete the old theme, and never change the pagebuilder's own data. The old theme and the pagebuilder stay untouched as the rollback.
+- Treat the old site as a source, not as the base. If the old theme is custom coded, you may reuse its CSS, markup and scripts where they are good, but the new theme follows these instructions.
+- Keep the design intact. Small refinements are fine.
+- Keep the content, URLs, menus, images, forms and SEO data. Whatever the user edits afterwards goes through Pencilino.
+
+### Plan first, then wait
+
+Do not change anything before the user has approved a plan. First confirm that you can read these instructions and understand the assignment. Then present the plan and ask about everything you are not sure of.
+
+Give your recommendation on these and let the user decide:
+
+- Staging or live. Check whether the host has a staging environment. Staging is strongly recommended, because the current site can stay live until the new one is good. Without staging, working on the live site is possible, but say clearly that things can break and that visitors may see changes while you work, and make a full backup first. A private preview, for example with a preview cookie, keeps visitors on the old site.
+- Plugins. Which ones stay, which go and which must be added. Pagebuilder add-ons usually go. Several post type plugins are not needed, because post types and fields can be snippets (see Site functionality outside the theme). A plugin that registers post types or fields may only go once the same post types and fields exist another way and the data is intact. Forms made with the pagebuilder need a replacement: ask which form plugin to use, and whether the user wants to keep the form plugin they already have.
+- Leftovers. Draft pages, templates in the trash and hidden sections. Show what you find and let the user decide what stays out.
+
+The plan must include:
+
+- the analysis of the whole site, with the plugins to remove and the plugins to add;
+- SEO and redirects (see Redirects and old URLs);
+- where the fonts will be stored;
+- a backup of the old pages, and a full backup plus a rollback file of every setting you will change;
+- every pagebuilder template (header, footer, archive, single, 404, popups) rebuilt in the theme with the same display conditions;
+- what happens with the menus;
+- the final switch-over and how to go back (see Switching over);
+- if the site allows it, a way for the user to preview the new theme while visitors keep seeing the old site.
+
+### Inventory
+
+Before you plan, list:
+
+- every URL of the site: pages, posts, custom post types and archives;
+- the content of every page, read without the style settings;
+- every form, including what it does after sending: signups, notifications and redirects;
+- custom code and snippets, shortcodes, third-party embeds and the display conditions of every template;
+- leftovers: hidden sections, conditions that point to deleted pages and draft snippets that live pages depend on.
+
+Save content that only exists inside a third-party embed, for example a privacy policy, before you remove it. Keep the exact original font files. Check custom code for jQuery: a pagebuilder can load jQuery, so code that relies on it can break once the pagebuilder is off.
+
+### Redirects and old URLs
+
+The old URLs come from the inventory and are part of the plan. Keep slugs wherever you can. For every old URL that changes, add a 301 redirect to the best matching new page. Use the redirect feature of the SEO plugin or a redirect plugin (such as Redirectino), whichever the site already has or the user chooses. Do not hard-code redirects in the theme. At the end, test every old URL and report the ones that have no target.
+
+### Building
+
+- Build next to the old site. Visitors keep seeing the old site until the switch-over.
+- Execute everything in one go instead of in phases, unless you think phases are necessary. Then discuss that first.
+- Reset each page's template setting away from the pagebuilder's own page templates.
+- Rebuild the actions of the pagebuilder's forms (signups, redirects, notifications) with the chosen form plugin.
+- Measure positions and sizes in the old site and the new theme at the same screen width, instead of judging by eye or from screenshots. Compare the order and layout of the elements.
+- For animations, copy what the animation is meant to show, not its exact math.
+- Check how decorative layers such as glows and background images stack and get cut off. They must not cause sideways scrolling or cover text.
+- Never leave the staging domain in theme files, links or email addresses.
+
+### Handover checks
+
+Run these on top of the Required checks above:
+
+- Every old URL returns a page or redirects to the right one.
+- Every form sends, and does what the old form did.
+- All menus work, including the footer and the mobile menu.
+- Every template shows where the old one showed, with the same display conditions.
+- Nothing scrolls sideways at 375px and there are no console errors.
+- The classes used in the templates are all defined in the CSS.
+- Titles and descriptions of the main pages and the sitemap are in order.
+- Anything that needs a login, such as accounts, shops and memberships, still works.
+- A speed check of the homepage is not worse than on the old site.
+
+### Switching over
+
+When every check passes, switch over so the user can check the result right away:
+
+1. Make a fresh backup.
+2. Activate the new theme and deactivate the pagebuilder plugin. When the pagebuilder is the old theme itself, as with Divi and Bricks, activating the new theme is the switch.
+3. Go through the site once more with the switch made.
+4. Do not delete anything. Not the old theme, not the pagebuilder plugin or its add-ons, and no database cleanup. Tell the user that these can go once everything has been checked and a few days have passed, and how to go back: reactivate the old theme and the pagebuilder plugin.
+
+The switch is part of the plan, so the user's approval of the plan covers it.
+
+### Elementor
+
+- The content lives in the page data of each page, not in the normal page content. Read it per page without the style settings. Elementor also keeps a copy of the text in the page content, so let the SEO plugin read the rendered page.
+- Theme Builder templates (header, footer, single, archive, 404) and popups: rebuild them in the theme with the same display conditions.
+- Elementor forms: rebuild their actions with the chosen form plugin.
+- Global colours and fonts become variables in the design system. Loop Grids and dynamic content become theme loops and fields.
+- Elementor loads jQuery. Check custom code that uses it.
+
+### Divi
+
+- Divi is a theme, so activating the new theme replaces it.
+- Divi 4 stores layouts as [et_pb_] shortcodes in the page content. After the switch they show up as raw text, so posts built with the Divi builder need their content converted to normal content with the same text, images and links. Divi 5 stores its layouts differently, so look at what is actually there.
+- Rebuild the Theme Builder templates, Divi Library items and the code in the child theme and Theme Options. Divi's own modules, such as the contact form, sliders and the blog module, need a replacement.
+
+### Bricks
+
+- Bricks is a theme, so activating the new theme replaces it.
+- The content lives in the page data, not in the normal page content, so read it from there or from the rendered page.
+- Rebuild the templates with their conditions, the theme styles, global classes and global elements, query loops and the forms. Global classes and theme styles are not part of a normal WordPress export, so read them from the Bricks settings.
+
+### Gutenberg and block themes
+
+- Templates, template parts and global styles changed in the Site Editor are stored in the database and override the theme files. Inventory those before you build.
+- Pages built from blocks keep their layout in the page content. Pencilino-managed pages do not (see Never do these things), so move the layout into the templates and the texts into Pencilino fields. Posts keep their block content.
+- Synced patterns and reusable blocks that pages use become theme components or Pencilino fields.
+- The new theme is a classic theme, not a block theme.
+
+### Other pagebuilders
+
+For WPBakery, Beaver Builder, Oxygen, Breakdance and the like, follow the same approach. Find out where the builder keeps its content (shortcodes or page data), its templates, its global styles and its forms, and report that in the plan.

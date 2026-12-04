@@ -4,7 +4,7 @@
  *
  * Pencilino has no SEO fields of its own: the SEO plugin of the site owns titles, descriptions and tags.
  * Pencilino pages keep their content in the theme, so `post_content` is empty and the content analysis of
- * Rank Math and Yoast SEO sees an empty page. This class gives those plugins the text of the rendered page
+ * Rank Math, Yoast SEO and SEOPress sees an empty page. This class gives those plugins the text of the rendered page
  * in the editor, also when the SEO plugin is installed later. It only runs in the editor, so visitors and
  * the front end never depend on it.
  *
@@ -29,6 +29,9 @@ final class Pencil_SEO {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ), 99 );
 		add_action( 'pencilino_saved', array( __CLASS__, 'flush' ) );
 		add_action( 'save_post', array( __CLASS__, 'flush' ) );
+
+		// SEOPress counts the words of a page on the server, so it gets the page text through its own filter.
+		add_filter( 'seopress_content_analysis_word_count_content', array( __CLASS__, 'seopress_content' ), 10, 2 );
 	}
 
 	/**
@@ -95,27 +98,7 @@ final class Pencil_SEO {
 			return;
 		}
 
-		$post = get_post();
-
-		if ( ! $post instanceof WP_Post || 'publish' !== $post->post_status || ! is_post_type_viewable( $post->post_type ) ) {
-			return;
-		}
-
-		if ( ! current_user_can( 'edit_post', $post->ID ) || '' !== trim( wp_strip_all_tags( (string) $post->post_content ) ) ) {
-			return;
-		}
-
-		/**
-		 * Turn the bridge off for a page, or for the whole site by returning false.
-		 *
-		 * @param bool    $enabled Whether Pencilino gives the page text to the SEO plugin.
-		 * @param WP_Post $post    The page being edited.
-		 */
-		if ( ! apply_filters( 'pencilino_seo_bridge', true, $post ) ) {
-			return;
-		}
-
-		$html = self::page_html( $post );
+		$html = self::bridge_html( get_post() );
 
 		if ( '' === $html ) {
 			return;
@@ -134,6 +117,49 @@ final class Pencil_SEO {
 			wp_enqueue_script( 'pencilino-seo-yoast' );
 			wp_add_inline_script( 'pencilino-seo-yoast', $data . self::yoast_script() );
 		}
+	}
+
+	/**
+	 * The page text for the SEO plugins, or an empty string when the bridge should not run for this page.
+	 * Only for published pages whose content lives in the theme, and only for people who can edit them.
+	 *
+	 * @param WP_Post|null $post The page.
+	 * @return string
+	 */
+	private static function bridge_html( $post ) {
+		if ( ! $post instanceof WP_Post || 'publish' !== $post->post_status || ! is_post_type_viewable( $post->post_type ) ) {
+			return '';
+		}
+
+		if ( ! current_user_can( 'edit_post', $post->ID ) || '' !== trim( wp_strip_all_tags( (string) $post->post_content ) ) ) {
+			return '';
+		}
+
+		/**
+		 * Turn the bridge off for a page, or for the whole site by returning false.
+		 *
+		 * @param bool    $enabled Whether Pencilino gives the page text to the SEO plugin.
+		 * @param WP_Post $post    The page being edited.
+		 */
+		if ( ! apply_filters( 'pencilino_seo_bridge', true, $post ) ) {
+			return '';
+		}
+
+		return self::page_html( $post );
+	}
+
+	/**
+	 * Give SEOPress the page text for its word count. SEOPress counts words on the server and reads post_content,
+	 * which is empty on Pencilino pages. Hooked on the SEOPress filter seopress_content_analysis_word_count_content.
+	 *
+	 * @param string  $content The content SEOPress counts. The post content by default.
+	 * @param WP_Post $post    The page.
+	 * @return string
+	 */
+	public static function seopress_content( $content, $post = null ) {
+		$html = self::bridge_html( $post );
+
+		return '' === $html ? $content : (string) $content . ' ' . $html;
 	}
 
 	/**

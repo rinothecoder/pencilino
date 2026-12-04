@@ -201,6 +201,33 @@ if ( ! function_exists( 'pencilino_image' ) ) {
 		$field         = Pencil_Fields::register( 'image', $id, $args );
 		$attachment_id = $field['value'];
 
+		$is_missing = $attachment_id && ! wp_attachment_is_image( $attachment_id );
+
+		// The saved image was deleted from the Media Library. Visitors see nothing, but editors get
+		// an empty placeholder so they can still click it and choose a new image.
+		if ( $is_missing && '' !== $field['id'] && Pencil_Plugin::can_edit() ) {
+			$attrs = array(
+				'class'                      => trim( pencil_internal_class_list( $args ) . ' pencil-field pencil-field--image pencil-field--image-missing' ),
+				'src'                        => 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+				'alt'                        => '',
+				'data-pencil-field'          => $field['id'],
+				'data-pencil-label'          => $field['schema']['label'],
+				'data-pencil-type'           => 'image',
+				'data-pencil-attachment-id'  => '0',
+				'tabindex'                   => '-1',
+			);
+			$style = pencil_internal_image_style( $args );
+			if ( $style ) {
+				$attrs['style'] = $style;
+			}
+			$html = '<img';
+			foreach ( $attrs as $name => $value ) {
+				$html .= ' ' . $name . '="' . esc_attr( $value ) . '"';
+			}
+			echo $html . ' />'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attributes are escaped above.
+			return;
+		}
+
 		if ( ! $attachment_id || ! wp_attachment_is_image( $attachment_id ) ) {
 			return;
 		}

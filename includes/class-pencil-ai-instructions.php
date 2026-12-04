@@ -50,9 +50,9 @@ final class Pencil_AI_Instructions {
 			'content'     => array(
 				'title'       => __( 'Content and images', 'pencilino' ),
 				'problem'     => __( 'Hard-coded text and images can only be changed by a developer, and some content, like products, already belongs to another plugin.', 'pencilino' ),
-				'lead'        => __( 'Every text and image on the page becomes editable on the front end. Images go into the Media Library in a fixed frame, so replacing a photo never breaks the layout. Content from plugins like ACF or WooCommerce stays where it is. Images come from your own files, free Pexels and Unsplash photos, or the image model of your AI.', 'pencilino' ),
+				'lead'        => __( 'Every text and image on the page becomes editable on the front end. Images go into the Media Library in a fixed frame, so replacing a photo never breaks the layout. Content from plugins like ACF or WooCommerce stays where it is. Images come from your own files, free Pexels and Unsplash photos, or the image model of your AI. Only when you ask for it, the agent builds pages your client puts together from predefined sections, using ACF Pro or Secure Custom Fields. Custom fields built by hand get a clean edit screen: aligned fields, one input height and real repeaters.', 'pencilino' ),
 				'placeholder' => __( 'Example: Keep button labels under 30 characters.', 'pencilino' ),
-				'headings'    => array( 'Avoid conflicts with WordPress UI on the frontend', 'Required image workflow', 'Managed content from other providers', 'Content in the block editor (Gutenberg)' ),
+				'headings'    => array( 'Avoid conflicts with WordPress UI on the frontend', 'Required image workflow', 'Managed content from other providers', 'Flexible sections (only on request)', 'Content in the block editor (Gutenberg)', 'Custom fields on the edit screen' ),
 			),
 			'design'      => array(
 				'title'       => __( 'Design system', 'pencilino' ),
@@ -85,8 +85,8 @@ final class Pencil_AI_Instructions {
 			),
 			'seo'         => array(
 				'title'       => __( 'SEO', 'pencilino' ),
-				'problem'     => __( 'Pencilino pages keep their content in the theme, so the content checks of SEO plugins like Yoast and Rank Math see an empty page. Google does not mind, but those plugins do.', 'pencilino' ),
-				'lead'        => __( 'Your SEO plugin does the SEO. The agent asks which one you want and installs it, and builds the theme so any SEO plugin can take over, also one you install later. Pencilino gives Yoast and Rank Math the text of your real pages, so their checks work. Every page gets one main heading and every image gets alt text.', 'pencilino' ),
+				'problem'     => __( 'Pencilino pages keep their content in the theme, so the content checks of SEO plugins like Yoast, Rank Math and SEOPress see an empty page. Google does not mind, but those plugins do.', 'pencilino' ),
+				'lead'        => __( 'Your SEO plugin does the SEO. The agent does not choose or install one for you, so you can add the one you like whenever you want. It builds the theme so any SEO plugin can take over, also one you install later. Pencilino gives Yoast, Rank Math and SEOPress the text of your real pages, so their checks work. Every page gets one main heading and every image gets alt text.', 'pencilino' ),
 				'placeholder' => __( 'Example: Write SEO titles in Dutch and keep them under 55 characters.', 'pencilino' ),
 				'headings'    => array( 'SEO' ),
 			),
@@ -96,6 +96,14 @@ final class Pencil_AI_Instructions {
 				'lead'        => __( 'The agent runs a checklist before it calls a theme done, and follows a list of things it must never do.', 'pencilino' ),
 				'placeholder' => __( 'Example: Also check the site at 320 px wide.', 'pencilino' ),
 				'headings'    => array( 'Required checks before completing a theme change', 'Never do these things' ),
+			),
+			'migration'   => array(
+				'title'       => __( 'Migration', 'pencilino' ),
+				'when'        => __( 'Only when you ask your agent to convert an existing website to Pencilino. For a new website this tab is not used, so most people never need it.', 'pencilino' ),
+				'problem'     => __( 'A pagebuilder site has years of pages, plugins, forms and URLs. An agent that just starts rebuilding can break your SEO, lose a form or leave the site half switched.', 'pencilino' ),
+				'lead'        => __( 'The agent always builds a new theme next to the old one and starts with a plan you approve. It lists everything the site uses, keeps your old URLs working with redirects and runs a final check. Only then does it switch to the new theme and turn off the pagebuilder. Nothing is deleted, so you can always go back. It covers Elementor, Divi, Bricks and Gutenberg, and works for other pagebuilders too.', 'pencilino' ),
+				'placeholder' => __( 'Example: Keep the contact form plugin we use now.', 'pencilino' ),
+				'headings'    => array( 'Converting an existing website' ),
 			),
 		);
 	}
@@ -368,6 +376,9 @@ final class Pencil_AI_Instructions {
 							</div>
 
 							<div class="pencil-ai__what">
+								<?php if ( ! empty( $section['when'] ) ) : ?>
+								<p><strong><?php esc_html_e( 'Only used for conversions:', 'pencilino' ); ?></strong> <?php echo esc_html( $section['when'] ); ?></p>
+								<?php endif; ?>
 								<p><strong><?php esc_html_e( 'The problem:', 'pencilino' ); ?></strong> <?php echo esc_html( $section['problem'] ); ?></p>
 								<p><strong><?php esc_html_e( 'The solution:', 'pencilino' ); ?></strong> <?php echo esc_html( $section['lead'] ); ?></p>
 								<?php if ( ! empty( $section['note'] ) ) : ?>

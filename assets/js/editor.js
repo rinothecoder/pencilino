@@ -1365,6 +1365,9 @@
 			imagePreview.alt = attachment.alt || '';
 			error.hidden = true;
 			positionPopup( selectedField );
+
+			// Choosing an image is the decision, so save it right away instead of asking for a second click.
+			saveField();
 		} );
 
 		mediaFrame.open();
