@@ -105,7 +105,7 @@ Only ask about the items the site needs.
 
 **SEO**
 
-- Do not ask about an SEO plugin and do not install one. The user can add one whenever they want. See the SEO section for what the theme does and does not do.
+- Do not ask about an SEO plugin and do not install one. The user can add one whenever they want. If the user explicitly asks for SEO built into the theme instead, follow "SEO without a plugin" in the SEO section. See the SEO section for what the theme does and does not do.
 
 **For all of these**
 
@@ -215,6 +215,17 @@ The goal is an edit screen that is as good as ACF out of the box: aligned, consi
 - Do not assume that every post type needs its own pages. For each custom post type, ask the user whether visitors should open a page per item or whether the items only show inside other pages. For each taxonomy and for the blog categories, ask whether visitors need an archive page that lists the items. Build single and archive templates only for the ones the user wants, make those post types and taxonomies public with a clean rewrite, and check that every link to them goes to the right URL and not to the home page.
 - Values that show in more than one place, such as phone number, email, address, opening hours and social links, are saved once on an options page and read from there by every template. Replace all hard-coded copies of those values. Do not hide the options page under Settings: give it its own item in the admin menu, placed directly after the post types (use a `position` just after the highest post type menu position) and styled like the other field screens. If ACF or Secure Custom Fields is active, create it with that plugin in the same place.
 
+**Admin list screen of a post type**
+
+Give every custom post type with custom fields a useful list screen, without overdoing it. This applies whichever plugin owns the fields.
+
+- Add one or two admin columns by default, never more. Choose what an editor scans for at a glance, such as a photo, a status, a price or a number. The title and date that WordPress already shows do not count. If the user names the columns they want, use those instead.
+- Place the columns after the title. Make a column sortable only when sorting makes sense, such as a number or a date. Show an empty value as a dash and keep images small.
+- Every column that holds a simple field (text, number, select or toggle) can also be edited in Quick Edit, with the same label, input type, sanitizing and saving as the edit screen. Columns that cannot be edited inline, such as a thumbnail, a count or a calculated value, stay read-only. Do not add other fields to Quick Edit: the columns decide what is there.
+- Lay out the Quick Edit inputs in one block in the left column, under the core fields, with the same label width and alignment as Title and Slug. Keep the labels short and put a unit or extra words next to the input, so a label never wraps. Do not spread the inputs over the left and right columns.
+- Save Quick Edit values with a nonce and a capability check, and fill the Quick Edit inputs with the current values.
+- Put this code in the snippet of the field group.
+
 **When the setup of the fields changes**
 
 When you rename, remove, split or merge a field, rename a post type or taxonomy, change a type, or change a structure (for example from a text field to a repeater), the existing content must keep working on the front end and in the editor. Never rename a meta key without migrating its data.
@@ -234,6 +245,7 @@ For every post type with custom fields, open one entry and add, delete, duplicat
 - there is no box inside a box;
 - the screen works at 782px wide and below;
 - there are no PHP notices and no errors in the browser console;
+- every default admin column shows the right value, and each editable column can be changed in Quick Edit, saved and reloaded;
 - the front end shows every value, and the site still works with the snippets switched off.
 
 When you check the front end, bypass or purge the page cache first (for example with a query string such as `?nocache=1`, or by clearing the cache), so you do not judge an old version of the page.
@@ -974,16 +986,26 @@ Pencilino pages keep their content in templates and Pencilino fields, so `post_c
 
 ### The SEO plugin
 
-- Do not ask which SEO plugin to use and do not install one. If an SEO plugin is already active, use it as described below. If none is active, say so in one line in your final report, for example: "No SEO plugin is active yet, so there are no meta descriptions or social tags until you install one." Do nothing more about it.
+- Do not ask which SEO plugin to use and do not install one. If an SEO plugin is already active, use it as described below. If none is active, say so in one line in your final report, for example: "No SEO plugin is active yet, so there are no meta descriptions or social tags until you install one." Do nothing more about it. The only exception is when the user explicitly asks for SEO to be built into the theme without a plugin (for example by running their SEO skill): then follow "SEO without a plugin" below.
 - The SEO plugin owns titles, meta descriptions, Open Graph and social tags, canonical URLs, robots settings, the sitemap and redirects.
 - When an SEO plugin is active, fill in an SEO title (about 60 characters) and a meta description (about 155 characters) for every page in it, written from the real page content. If you have no real text to base them on, leave them empty.
 - Pencilino gives Rank Math, Yoast SEO and SEOPress the text of the rendered page in the editor, so their content analysis works, also when the plugin is installed later. Do not build this yourself. When you change an older theme that has its own version (often `inc/seo.php` with `rank_math_content` or `registerModification`), remove it, so the page text is not counted twice.
 - Older Pencilino versions had their own SEO box, saved in the post meta `_pencil_seo_title` and `_pencil_seo_description`. That box is gone. When you change a site that has values in those fields, copy them into the SEO plugin and tell the user. For SEOPress these are `_seopress_titles_title` and `_seopress_titles_desc`.
 
+### SEO without a plugin (only when the user asks)
+
+Never start this on your own. Only do it when the user explicitly asks for SEO in the theme instead of a plugin, for example by running their SEO skill. Follow that skill for what to add.
+
+- Put everything in one separate file, `inc/seo.php`, loaded from `functions.php`, so it can be removed in one go. Do not spread SEO code over other theme files.
+- Use `add_theme_support( 'title-tag' )` for the title. Print everything else on `wp_head`. Never print the same tag twice.
+- The file switches itself off when an SEO plugin is active (Rank Math, Yoast SEO, SEOPress, All in One SEO or The SEO Framework), so installing a plugin later does not create duplicate tags.
+- Write titles, descriptions and structured data from the real page content only.
+- Do not build a bridge to the content analysis of an SEO plugin. Pencilino does that.
+
 ### The theme
 
 - Call `add_theme_support( 'title-tag' )`. Never print a `<title>` yourself.
-- Never print meta description, Open Graph, Twitter, canonical or robots tags from the theme, also not while no SEO plugin is active.
+- Never print meta description, Open Graph, Twitter, canonical or robots tags from the theme on your own initiative, also not while no SEO plugin is active. The only exception is when the user explicitly asks for it (see "SEO without a plugin").
 - Every template has exactly one `<h1>` and one `<main>` around the page content. SEO plugins and search engines read the content from there.
 - Every image has alt text, set in the Media Library when the image is added. Decorative images get an empty `alt`.
 - Leave the WordPress core sitemap on. The SEO plugin replaces it with its own.
@@ -1011,6 +1033,11 @@ These rules protect the site. They never take a design decision away from the us
 - The mobile menu works with touch and keyboard, and closes after a link is chosen. Buttons and links are easy to tap (about 44px).
 - Never remove the focus outline. If you restyle it, the focus state stays clearly visible.
 - Respect `prefers-reduced-motion`: switch off or shorten animations for visitors who ask for it.
+- Text and background pairs have enough contrast: at least 4.5:1 for normal text, and 3:1 for big text (24px and up, or 19px and up when bold) and for button borders. Calculate the ratios instead of judging by eye. If the design brings its own colors and a pair fails, do not change the color yourself: say which pair fails in your summary and what would fix it.
+- Text over an image sits on an overlay or a solid area, so it stays readable whatever image the client uploads later.
+- Every form field has a visible label, not only a placeholder. Error messages are text next to the field. Color is never the only signal.
+- Use native elements: `<button>` for actions, `<a>` for links, real lists, and headings in a logical order. Add ARIA only where no native element does the job, for example an `aria-label` on a button that only has an icon. Wrong ARIA is worse than none.
+- Every meaningful image has alt text. A purely decorative image gets an empty `alt=""`.
 
 ## Speed
 
@@ -1069,12 +1096,15 @@ These rules protect the site. They never take a design decision away from the us
 - CSS and JavaScript load through `wp_enqueue_*`.
 - Images are resized (about twice their displayed size), converted to WebP and compressed, and the summary says where each image came from and lists any placeholders.
 - The focus outline is visible and animations respect `prefers-reduced-motion`.
+- Text and background pairs have enough contrast (4.5:1 for normal text, 3:1 for big text and button borders), and text over an image sits on an overlay or a solid area. Pairs that fail are listed in the summary.
+- Every form field has a visible label, and error messages are text next to the field.
+- Buttons and links that only have an icon have an `aria-label`.
 - Everything printed from the database is escaped.
 - Missing site basics (favicon, share image) are listed in the summary, not invented.
 - Templates remain semantic, accessible, and layout-controlled by the theme.
 - No client editing control can modify design or behaviour.
-- If an SEO plugin is active, every page has an SEO title and description in it (or a deliberate empty one). If none is active, the final report says so in one line.
-- The theme supports `title-tag`, prints no meta description, Open Graph, canonical or robots tags of its own, and has no SEO bridge code.
+- If an SEO plugin is active, every page has an SEO title and description in it (or a deliberate empty one). If none is active and the user did not ask for SEO in the theme, the final report says so in one line.
+- The theme supports `title-tag`, prints no meta description, Open Graph, canonical or robots tags of its own (unless the user explicitly asked for SEO in the theme, then they are in one separate file, see "SEO without a plugin"), and has no SEO bridge code.
 - `wpml-config.xml` is in the theme root, identical to the one in these instructions.
 - The page source prints one `<title>`, one meta description and no duplicate Open Graph tags or structured data.
 - Each template has one `<h1>` and one `<main>`, and every image has alt text.
@@ -1111,8 +1141,8 @@ These rules protect the site. They never take a design decision away from the us
 - Mark a mixed-owner card or loop item as though one provider owns the complete layout.
 - Add a provider edit link without verifying that it opens the correct record or settings screen.
 - Build Elementor, Divi, WPBakery, or Gutenberg-style layout editing into the theme.
-- Print meta description, Open Graph, canonical or robots tags from the theme.
-- Create your own SEO title or description fields in a Pencilino-built theme.
+- Print meta description, Open Graph, canonical or robots tags from the theme, unless the user explicitly asks for SEO in the theme (see "SEO without a plugin" in the SEO section).
+- Create your own SEO title or description fields in a Pencilino-built theme, unless the user explicitly asks for SEO in the theme (see "SEO without a plugin" in the SEO section).
 - Build your own bridge to the content analysis of an SEO plugin. Pencilino does that.
 - Register post types, taxonomies or fields, or handle form submissions, in theme code.
 - Write SEO titles or descriptions that are not based on the real page content.

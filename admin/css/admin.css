@@ -1280,3 +1280,39 @@ html {
 .pencil-admin__record--leaving{opacity:0;transition:opacity .2s}
 .pencil-admin__edit[disabled]{opacity:.5;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.pencil-admin__record--leaving{transition:none}}
+
+/* Features, Access: one row per person with four switches. Notifications: who gets emails. */
+.pencil-people{width:100%;margin-top:20px;border-collapse:collapse;table-layout:fixed}
+.pencil-people col.pencil-people__toggle{width:96px}
+.pencil-people col.pencil-people__end{width:40px}
+.pencil-people th{padding:0 4px 10px;color:var(--pencil-muted);font-size:12px;font-weight:600;text-align:center;white-space:nowrap}
+.pencil-people td{padding:10px 4px;border-top:1px solid var(--pencil-border);text-align:center;vertical-align:middle}
+.pencil-people th:first-child,.pencil-people td:first-child{padding-left:0;text-align:left}
+.pencil-people th:last-child,.pencil-people td:last-child{padding-right:0;text-align:right}
+.pencil-people__person{display:flex;align-items:center;gap:10px;min-width:0}
+.pencil-people .pencil-focus__who small.pencil-people__noaccess{color:#b32d2e}
+.pencil-people__lock{display:inline-grid;place-items:center;width:32px;height:32px;color:var(--pencil-faint)}
+.pencil-people__lock svg,.pencil-icon-button svg,.pencil-mailcheck svg{width:16px;height:16px}
+.pencil-setting-switch.pencil-setting-switch--small{flex-basis:36px;width:36px;height:20px;vertical-align:middle}
+.pencil-setting-switch--small .pencil-setting-switch__track::after{top:3px;left:3px;width:14px;height:14px}
+.pencil-setting-switch--small input:checked + .pencil-setting-switch__track::after{transform:translateX(16px)}
+.pencil-wrap .pencil-setting-switch input:disabled{cursor:default}
+.pencil-setting-switch input:disabled + .pencil-setting-switch__track{opacity:.4}
+.pencil-icon-button{display:inline-grid;place-items:center;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:6px;background:none;color:var(--pencil-muted);cursor:pointer}
+.pencil-icon-button:hover,.pencil-icon-button:focus-visible{background:var(--pencil-subtle);color:#b32d2e;outline:none}
+.pencil-info{position:relative;display:inline-grid;place-items:center;width:16px;height:16px;margin:0 0 0 4px;padding:0;border:0;background:none;color:var(--pencil-faint);vertical-align:-3px;cursor:help}
+.pencil-info svg{width:16px;height:16px}
+.pencil-info::after{content:attr(data-tip);position:absolute;right:-8px;bottom:calc(100% + 8px);z-index:10;width:240px;padding:8px 10px;border-radius:6px;background:var(--pencil-ink);color:#fff;font-size:12px;font-weight:400;line-height:1.45;text-align:left;white-space:normal;opacity:0;pointer-events:none;transition:opacity .15s}
+.pencil-info:hover,.pencil-info:focus-visible{color:var(--pencil-accent);outline:none}
+.pencil-info:hover::after,.pencil-info:focus-visible::after{opacity:1}
+.pencil-mailcheck{display:flex;align-items:flex-start;gap:10px;margin:0 0 8px;padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.55}
+.pencil-mailcheck svg{flex:none;margin-top:2px}
+.pencil-mailcheck strong{display:block;margin-bottom:2px}
+.pencil-mailcheck.is-ok{background:#f5f0ff;color:var(--pencil-ink)}
+.pencil-mailcheck.is-missing{background:#fcf6e6;color:#6b4300}
+.pencil-wrap .pencil-mailcheck__test{margin-left:auto;background:#fff;font:inherit;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.pencil-card .pencil-notify__empty{margin:12px 0 0;color:var(--pencil-muted);font-size:13px}
+.pencil-notify__list li .pencil-focus__who{flex:1}
+.pencil-notify__bundle{margin-top:28px}
+@media (prefers-reduced-motion:reduce){.pencil-info::after{transition:none}}
+@media (max-width:782px){.pencil-people col.pencil-people__toggle{width:64px}.pencil-people th{white-space:normal}.pencil-mailcheck{flex-wrap:wrap}.pencil-wrap .pencil-mailcheck__test{margin-left:26px}}

@@ -48,15 +48,14 @@ final class Pencil_Plugin {
 	}
 
 	/**
-	 * Whether the current visitor may use Pencilino.
+	 * Whether the current visitor may edit content with Pencilino.
 	 *
-	 * Administrators and Editors by default, or the roles chosen under Features, Access. Without a choice, Contributors and Authors are left out, as they have
-	 * `edit_posts` but not `edit_pages`, so they are left out.
+	 * Administrators always may. Everyone else needs Edit content switched on under Features, Access.
 	 *
 	 * @return bool
 	 */
 	public static function can_edit() {
-		$can_edit = is_user_logged_in() && Pencil_Access::allows( wp_get_current_user() ) && self::is_default_language();
+		$can_edit = is_user_logged_in() && Pencil_Access::can( 'edit' ) && self::is_default_language();
 
 		/**
 		 * Filter who may open Pencilino and save content.
@@ -64,6 +63,15 @@ final class Pencil_Plugin {
 		 * @param bool $can_edit Whether the current user may edit.
 		 */
 		return (bool) apply_filters( 'pencil_can_edit', apply_filters( 'pencilino_can_edit', $can_edit ) );
+	}
+
+	/**
+	 * Whether the current visitor sees Pencilino on the website: they may edit, comment, or both.
+	 *
+	 * @return bool
+	 */
+	public static function can_use() {
+		return self::can_edit() || Pencil_Comments::can_comment();
 	}
 
 	/**
@@ -199,11 +207,15 @@ final class Pencil_Plugin {
 		if ( self::in_iframe() ) {
 			return;
 		}
-		if ( ! self::can_edit() ) {
+		if ( ! self::can_use() ) {
 			return;
 		}
+		$can_edit    = self::can_edit();
+		$can_comment = Pencil_Comments::can_comment();
 
-		wp_enqueue_media();
+		if ( $can_edit ) {
+			wp_enqueue_media();
+		}
 
 		wp_enqueue_style(
 			'pencil-editor',
@@ -227,13 +239,15 @@ final class Pencil_Plugin {
 				'restUrl' => esc_url_raw( rest_url( 'pencil/v1/fields/' ) ),
 				'nonce'   => wp_create_nonce( 'wp_rest' ),
 				'pageId'  => get_queried_object_id(),
-				'commentsUrl' => esc_url_raw( rest_url( 'pencil/v1/comments' ) ),
+				'commentsUrl' => $can_comment ? esc_url_raw( rest_url( 'pencil/v1/comments' ) ) : '',
+				'canEdit'     => $can_edit,
+				'canComment'  => $can_comment,
 				'clientMode' => Pencil_Client::clean_admin(),
 				'popupEditing' => Pencil_Modal::enabled(),
 				// Swapping a region in place only suits themes that restart their own scripts, so a reload is the default.
 				'regionSwap' => (bool) apply_filters( 'pencilino_region_swap', false ),
 				'labels'  => array(
-					'openPencil'  => __( 'Edit', 'pencilino' ),
+					'openPencil'  => $can_edit ? __( 'Edit', 'pencilino' ) : __( 'Comment', 'pencilino' ),
 					'closePencil' => Pencil_Dev::allowed() ? __( 'Edit', 'pencilino' ) : __( 'Done', 'pencilino' ),
 					'saved'       => __( 'Saved', 'pencilino' ),
 					'error'       => __( 'Something went wrong. Please try again.', 'pencilino' ),
@@ -276,14 +290,15 @@ final class Pencil_Plugin {
 		if ( self::in_iframe() ) {
 			return;
 		}
-		if ( ! self::can_edit() ) {
+		if ( ! self::can_use() ) {
 			return;
 		}
+		$can_edit = self::can_edit();
 		?>
 		<div class="pencil-ui pencil-toolbar" data-pencil-toolbar hidden>
 			<button class="pencil-toolbar__select" type="button" data-pencil-toggle aria-pressed="false">
-				<span data-pencil-toggle-label><?php esc_html_e( 'Edit', 'pencilino' ); ?></span>
-				<span class="dashicons dashicons-edit" aria-hidden="true"></span>
+				<span data-pencil-toggle-label><?php echo esc_html( $can_edit ? __( 'Edit', 'pencilino' ) : __( 'Comment', 'pencilino' ) ); ?></span>
+				<span class="dashicons <?php echo esc_attr( $can_edit ? 'dashicons-edit' : 'dashicons-admin-comments' ); ?>" aria-hidden="true"></span>
 			</button>
 		</div>
 

@@ -96,8 +96,27 @@ final class Pencil_Admin {
 			true
 		);
 		if ( Pencil_Client::can_manage() ) {
-			wp_enqueue_script( 'pencil-focus', PENCIL_PLUGIN_URL . 'admin/js/focus.js', array(), Pencil_Plugin::asset_version( 'admin/js/focus.js' ), true );
-			wp_localize_script( 'pencil-focus', 'pencilFocus', array( 'remove' => __( 'Remove', 'pencilino' ), 'one' => __( 'user has focus mode', 'pencilino' ), 'many' => __( 'users have focus mode', 'pencilino' ), 'noMatch' => __( 'No users found', 'pencilino' ), 'more' => __( 'more. Keep typing to narrow it down.', 'pencilino' ), 'error' => __( 'Could not save. Please try again.', 'pencilino' ) ) );
+			wp_enqueue_script( 'pencil-access', PENCIL_PLUGIN_URL . 'admin/js/access.js', array(), Pencil_Plugin::asset_version( 'admin/js/access.js' ), true );
+			wp_localize_script(
+				'pencil-access',
+				'pencilAccess',
+				array(
+					'columns'   => array(
+						'edit'    => __( 'Edit content', 'pencilino' ),
+						'comment' => __( 'Comment', 'pencilino' ),
+						'focus'   => __( 'Focus mode', 'pencilino' ),
+						'dev'     => __( 'Dev mode', 'pencilino' ),
+					),
+					'noAccess'  => __( 'No access', 'pencilino' ),
+					'adminLock' => __( 'Administrators always have access', 'pencilino' ),
+					'remove'    => __( 'Remove', 'pencilino' ),
+					'removed'   => __( 'Removed', 'pencilino' ),
+					'added'     => __( 'Added', 'pencilino' ),
+					'saved'     => __( 'Saved', 'pencilino' ),
+					'noMatch'   => __( 'No users found', 'pencilino' ),
+					'error'     => __( 'Could not save. Please try again.', 'pencilino' ),
+				)
+			);
 		}
 	}
 

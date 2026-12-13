@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Pencilino
  * Description: Frontend content editing for AI-built WordPress themes. The theme owns the design, your client edits the words and images.
- * Version: 2.3.8
+ * Version: 2.4.3
  * Plugin URI: https://wordpress.org/plugins/pencilino/
  * Author: Rino de Boer
  * Text Domain: pencilino
@@ -72,7 +72,7 @@ if ( defined( 'PENCIL_VERSION' ) || class_exists( 'Pencil_Admin', false ) ) {
 	return;
 }
 
-define( 'PENCIL_VERSION', '2.3.8' );
+define( 'PENCIL_VERSION', '2.4.3' );
 define( 'PENCIL_PLUGIN_FILE', __FILE__ );
 define( 'PENCIL_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 define( 'PENCIL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -99,6 +99,7 @@ require_once PENCIL_PLUGIN_PATH . 'includes/class-pencil-spacing.php';
 require_once PENCIL_PLUGIN_PATH . 'includes/class-pencil-classes.php';
 require_once PENCIL_PLUGIN_PATH . 'includes/class-pencil-modal.php';
 require_once PENCIL_PLUGIN_PATH . 'includes/class-pencil-comments.php';
+require_once PENCIL_PLUGIN_PATH . 'includes/class-pencil-notify.php';
 require_once PENCIL_PLUGIN_PATH . 'includes/class-pencil-seo.php';
 require_once PENCIL_PLUGIN_PATH . 'includes/class-pencil-editor-styles.php';
 require_once PENCIL_PLUGIN_PATH . 'includes/class-pencil-abilities.php';
@@ -109,12 +110,14 @@ register_activation_hook( PENCIL_PLUGIN_FILE, array( 'Pencil_Activity', 'install
 Pencil_Activity::init();
 Pencil_Admin::init();
 Pencil_Plugin::init();
+Pencil_Access::init();
 Pencil_Client::init();
 Pencil_Dev::init();
 Pencil_Spacing::init();
 Pencil_Classes::init();
 Pencil_Modal::init();
 Pencil_Comments::init();
+Pencil_Notify::init();
 Pencil_SEO::init();
 Pencil_Editor_Styles::init();
 Pencil_Abilities::init();

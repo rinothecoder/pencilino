@@ -18,14 +18,17 @@ final class Pencil_Dev {
 
 	public static function init() {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
-		add_action( 'wp_ajax_pencil_dev_search', array( __CLASS__, 'ajax_search' ) );
-		add_action( 'wp_ajax_pencil_dev_users', array( __CLASS__, 'ajax_users' ) );
-		add_action( 'delete_user', array( __CLASS__, 'forget_user' ) );
 	}
 
-	/** IDs of the users who get Dev mode. */
+	/** IDs of the users who get Dev mode, as set under Features, Access. */
 	public static function user_ids() {
-		return array_values( array_unique( array_filter( array_map( 'absint', (array) get_option( self::USERS_OPTION, array() ) ) ) ) );
+		$ids = array();
+		foreach ( Pencil_Access::people() as $id => $row ) {
+			if ( $row['dev'] ) {
+				$ids[] = (int) $id;
+			}
+		}
+		return $ids;
 	}
 
 
@@ -43,7 +46,6 @@ final class Pencil_Dev {
 		update_option( self::PREFIX_OPTION, self::clean_prefix( $value ), true );
 	}
 
-	/** Whether this user gets the Dev button. Needs the website editor too, and never applies to Focus mode users. */
 	/** The rules every clean-up prompt shares. The short prompt in the popup and the master prompt in Settings are built from these. */
 	public static function prompt_rules() {
 		return array(
@@ -88,11 +90,9 @@ final class Pencil_Dev {
 		return implode( "\n", $lines );
 	}
 
+	/** Whether this user gets the Dev button: Dev mode is on for them under Features, Access, and they can use Pencilino. */
 	public static function allowed() {
-		if ( ! is_user_logged_in() || ! Pencil_Plugin::can_edit() || Pencil_Client::is_client() || ! current_user_can( 'manage_options' ) ) {
-			return false;
-		}
-		return in_array( get_current_user_id(), self::user_ids(), true );
+		return is_user_logged_in() && Pencil_Plugin::can_use() && Pencil_Access::can( 'dev' );
 	}
 
 	public static function enqueue_assets() {
@@ -152,72 +152,4 @@ final class Pencil_Dev {
 		);
 	}
 
-	/** Every handler checks the nonce itself first. */
-	private static function ajax_guard() {
-		if ( ! Pencil_Client::can_manage() ) {
-			wp_send_json_error( array( 'message' => __( 'You cannot change these settings.', 'pencilino' ) ), 403 );
-		}
-	}
-
-	/** One user as the picker shows it. */
-	public static function chosen_users() {
-		$ids = self::user_ids();
-		if ( ! $ids ) {
-			return array();
-		}
-		return array_map( array( 'Pencil_Client', 'user_row' ), get_users( array( 'include' => $ids, 'orderby' => 'display_name', 'number' => count( $ids ) ) ) );
-	}
-
-	/** Search by name or email. Two letters or more, a handful of results. Only administrators. */
-	public static function ajax_search() {
-		check_ajax_referer( 'pencil_dev', 'nonce' );
-		self::ajax_guard();
-		$term = isset( $_POST['q'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['q'] ) ) ) : '';
-		if ( strlen( $term ) < 2 ) {
-			wp_send_json_success( array( 'users' => array(), 'more' => 0 ) );
-		}
-		$query = new WP_User_Query(
-			array(
-				'search'         => '*' . $term . '*',
-				'search_columns' => array( 'user_login', 'user_email', 'display_name', 'user_nicename' ),
-				'capability__in' => array( 'manage_options' ),
-				'exclude'        => array_merge( self::user_ids(), Pencil_Client::user_ids() ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- User query with a short list of IDs.
-				'orderby'        => 'display_name',
-				'number'         => self::MAX_RESULTS,
-				'count_total'    => true,
-			)
-		);
-		$users = array_map( array( 'Pencil_Client', 'user_row' ), $query->get_results() );
-		wp_send_json_success( array( 'users' => $users, 'more' => max( 0, (int) $query->get_total() - count( $users ) ) ) );
-	}
-
-	/** Add or remove one user. */
-	public static function ajax_users() {
-		check_ajax_referer( 'pencil_dev', 'nonce' );
-		self::ajax_guard();
-		$id  = isset( $_POST['user'] ) ? absint( $_POST['user'] ) : 0;
-		$do  = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
-		$ids = self::user_ids();
-		if ( 'add' === $do ) {
-			$user = get_userdata( $id );
-			if ( ! $user || ! user_can( $user, 'manage_options' ) || in_array( $id, Pencil_Client::user_ids(), true ) ) {
-				wp_send_json_error( array( 'message' => __( 'This user cannot be added.', 'pencilino' ) ), 400 );
-			}
-			$ids[] = $id;
-		} elseif ( 'remove' === $do ) {
-			$ids = array_diff( $ids, array( $id ) );
-		} else {
-			wp_send_json_error( array( 'message' => __( 'Nothing to do.', 'pencilino' ) ), 400 );
-		}
-		update_option( self::USERS_OPTION, array_values( array_unique( array_map( 'absint', $ids ) ) ), true );
-		wp_send_json_success( array( 'count' => count( $ids ) ) );
-	}
-
-	/** A deleted user drops out of the list. */
-	public static function forget_user( $id ) {
-		$ids = self::user_ids();
-		if ( in_array( (int) $id, $ids, true ) ) {
-			update_option( self::USERS_OPTION, array_values( array_diff( $ids, array( (int) $id ) ) ), true );
-		}
-	}
 }

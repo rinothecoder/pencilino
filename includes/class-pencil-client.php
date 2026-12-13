@@ -1,6 +1,6 @@
 <?php
 /**
- * Focus mode: a calmer WordPress for the users you choose.
+ * Focus mode: a calmer WordPress for the people who have it switched on under Features, Access.
  *
  * Nobody gets new rights here. Users keep their normal WordPress role (Editor,
  * Shop manager, ...). Focus mode only changes how WordPress looks and where they land.
@@ -12,8 +12,6 @@ defined( 'ABSPATH' ) || exit;
 final class Pencil_Client {
 
 	const USERS_OPTION   = 'pencil_focus_users';
-	const TOOLBAR_OPTION = 'pencil_focus_toolbar';
-	const WEBSITE_OPTION = 'pencil_focus_website';
 	const MAX_RESULTS    = 8;
 
 	public static function init() {
@@ -31,16 +29,15 @@ final class Pencil_Client {
 		add_filter( 'admin_body_class', array( __CLASS__, 'body_class' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'admin_post_pencil_save_settings', array( __CLASS__, 'save_settings' ) );
-		add_action( 'wp_ajax_pencil_focus_search', array( __CLASS__, 'ajax_search' ) );
-		add_action( 'wp_ajax_pencil_focus_users', array( __CLASS__, 'ajax_users' ) );
-		add_action( 'delete_user', array( __CLASS__, 'forget_user' ) );
 	}
 
-	/** IDs of the users who get Focus mode. */
+	/** IDs of the users who get Focus mode, as set under Features, Access. */
 	public static function user_ids() {
-		static $ids = null;
-		if ( null === $ids ) {
-			$ids = array_values( array_unique( array_filter( array_map( 'absint', (array) get_option( self::USERS_OPTION, array() ) ) ) ) );
+		$ids = array();
+		foreach ( Pencil_Access::people() as $id => $row ) {
+			if ( $row['focus'] && ( $row['edit'] || $row['comment'] || user_can( $id, 'manage_options' ) ) ) {
+				$ids[] = (int) $id;
+			}
 		}
 		return $ids;
 	}
@@ -50,37 +47,22 @@ final class Pencil_Client {
 		return (bool) self::user_ids();
 	}
 
-	/** Whether this user has Focus mode. Administrators never do, so nobody locks themselves out. */
+	/** Whether this user has Focus mode: they start on the website and get a cleaner top bar. Administrators can have it too. */
 	public static function is_client( $user = null ) {
 		$user = $user instanceof WP_User ? $user : wp_get_current_user();
-		return $user->exists() && in_array( (int) $user->ID, self::user_ids(), true ) && ! in_array( 'administrator', (array) $user->roles, true );
+		return $user->exists() && in_array( (int) $user->ID, self::user_ids(), true );
 	}
 
 	/** Who may change Pencilino itself: administrators, never users in Focus mode. */
 	public static function can_manage() {
-		return current_user_can( 'manage_options' ) && ! self::is_client();
+		return current_user_can( 'manage_options' ) && ! self::clean_admin();
 	}
 
+	/** Focus mode for someone who is not an administrator: also hide Pencilino's own page and tidy the dashboard. Administrators keep everything, so nobody locks themselves out. */
 	public static function clean_admin() {
-		return self::is_client();
+		return self::is_client() && ! Pencil_Access::is_admin_user( wp_get_current_user() );
 	}
 
-	/** The two switches. Both are on until an administrator turns them off. */
-	public static function toolbar_on() {
-		return '0' !== (string) get_option( self::TOOLBAR_OPTION, '1' );
-	}
-
-	public static function website_on() {
-		return '0' !== (string) get_option( self::WEBSITE_OPTION, '1' );
-	}
-
-	/** Settings rows: option key => label and help. */
-	public static function switch_fields() {
-		return array(
-			'toolbar' => array( __( 'Simple top bar', 'pencilino' ), __( 'Only Dashboard (or Back to website) and Log out. Off shows the normal WordPress top bar.', 'pencilino' ) ),
-			'website' => array( __( 'Start on the website', 'pencilino' ), __( 'After logging in, these users land on the website instead of the dashboard.', 'pencilino' ) ),
-		);
-	}
 
 	/**
 	 * One-time move: small settings that are read on every request load together with
@@ -119,12 +101,7 @@ final class Pencil_Client {
 		}
 
 		if ( $moved ) {
-			update_option( self::USERS_OPTION, array_values( array_unique( array_merge( self::user_ids(), $moved ) ) ), true );
-			$roles = Pencil_Access::saved_roles();
-			if ( is_array( $roles ) && ! in_array( 'editor', $roles, true ) ) {
-				$roles[] = 'editor';
-				update_option( Pencil_Access::OPTION, $roles, true );
-			}
+			Pencil_Access::add_people( $moved, array( 'edit' => true, 'comment' => true, 'focus' => true ) );
 		}
 
 		remove_role( 'pencil_client' );
@@ -148,11 +125,11 @@ final class Pencil_Client {
 	}
 
 	public static function login_redirect( $redirect, $requested, $user ) {
-		return $user instanceof WP_User && self::is_client( $user ) && self::website_on() ? home_url( '/' ) : $redirect;
+		return $user instanceof WP_User && self::is_client( $user ) ? home_url( '/' ) : $redirect;
 	}
 
 	public static function show_admin_bar( $show ) {
-		return self::clean_admin() ? true : $show;
+		return self::is_client() ? true : $show;
 	}
 
 	public static function logged_out_url() {
@@ -198,7 +175,7 @@ final class Pencil_Client {
 	 * and Log out on the right. On small screens WordPress adds its own menu button.
 	 */
 	public static function focus_toolbar( $bar ) {
-		if ( ! self::clean_admin() || ! self::toolbar_on() ) {
+		if ( ! self::is_client() ) {
 			return;
 		}
 		foreach ( $bar->get_nodes() as $node ) {
@@ -249,88 +226,8 @@ final class Pencil_Client {
 		wp_localize_script( 'pencil-client', 'pencilClient', array( 'trash' => __( 'Move to trash', 'pencilino' ), 'keep' => __( 'Keep editing', 'pencilino' ), 'question' => __( 'Move this content to trash?', 'pencilino' ), 'description' => __( 'You can restore it from the trash later.', 'pencilino' ) ) );
 	}
 
-	/** One user as the picker shows it. */
-	public static function user_row( $user ) {
-		$names = wp_roles()->get_names();
-		$role  = ! empty( $user->roles ) ? reset( $user->roles ) : '';
-		return array(
-			'id'    => (int) $user->ID,
-			'name'  => $user->display_name ? $user->display_name : $user->user_login,
-			'email' => $user->user_email,
-			'role'  => isset( $names[ $role ] ) ? translate_user_role( $names[ $role ] ) : '',
-			// Their role may be switched off under Features, Access. Then they cannot edit with Pencilino.
-			'warn'  => Pencil_Access::allows( $user ) ? '' : __( 'This role has no access to Pencilino. Change it under Features, Access.', 'pencilino' ),
-		);
-	}
 
-	/** The chosen users, for the settings screen. Only these are loaded, never the whole user list. */
-	public static function chosen_users() {
-		$ids = self::user_ids();
-		if ( ! $ids ) {
-			return array();
-		}
-		return array_map( array( __CLASS__, 'user_row' ), get_users( array( 'include' => $ids, 'orderby' => 'display_name', 'number' => count( $ids ) ) ) );
-	}
 
-	/** Every handler checks the nonce itself first. */
-	private static function ajax_guard() {
-		if ( ! self::can_manage() ) {
-			wp_send_json_error( array( 'message' => __( 'You cannot change these settings.', 'pencilino' ) ), 403 );
-		}
-	}
-
-	/** Search by name or email. Needs two letters, returns a handful of users and never administrators. */
-	public static function ajax_search() {
-		check_ajax_referer( 'pencil_focus', 'nonce' );
-		self::ajax_guard();
-		$term = isset( $_POST['q'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['q'] ) ) ) : '';
-		if ( strlen( $term ) < 2 ) {
-			wp_send_json_success( array( 'users' => array(), 'more' => 0 ) );
-		}
-		$query = new WP_User_Query(
-			array(
-				'search'         => '*' . $term . '*',
-				'search_columns' => array( 'user_login', 'user_email', 'display_name', 'user_nicename' ),
-				'role__not_in'   => array( 'administrator' ),
-				'exclude'        => self::user_ids(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- User query with a short list of IDs.
-				'orderby'        => 'display_name',
-				'number'         => self::MAX_RESULTS,
-				'count_total'    => true,
-			)
-		);
-		$users = array_map( array( __CLASS__, 'user_row' ), $query->get_results() );
-		wp_send_json_success( array( 'users' => $users, 'more' => max( 0, (int) $query->get_total() - count( $users ) ) ) );
-	}
-
-	/** Add or remove one user. */
-	public static function ajax_users() {
-		check_ajax_referer( 'pencil_focus', 'nonce' );
-		self::ajax_guard();
-		$id = isset( $_POST['user'] ) ? absint( $_POST['user'] ) : 0;
-		$do = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
-		$ids = array_map( 'absint', (array) get_option( self::USERS_OPTION, array() ) );
-		if ( 'add' === $do ) {
-			$user = get_userdata( $id );
-			if ( ! $user || in_array( 'administrator', (array) $user->roles, true ) ) {
-				wp_send_json_error( array( 'message' => __( 'This user cannot be added.', 'pencilino' ) ), 400 );
-			}
-			$ids[] = $id;
-		} elseif ( 'remove' === $do ) {
-			$ids = array_diff( $ids, array( $id ) );
-		} else {
-			wp_send_json_error( array( 'message' => __( 'Nothing to do.', 'pencilino' ) ), 400 );
-		}
-		update_option( self::USERS_OPTION, array_values( array_unique( array_map( 'absint', $ids ) ) ), true );
-		wp_send_json_success( array( 'count' => count( $ids ) ) );
-	}
-
-	/** A deleted user drops out of the list. */
-	public static function forget_user( $id ) {
-		$ids = array_map( 'absint', (array) get_option( self::USERS_OPTION, array() ) );
-		if ( in_array( (int) $id, $ids, true ) ) {
-			update_option( self::USERS_OPTION, array_values( array_diff( $ids, array( (int) $id ) ) ), true );
-		}
-	}
 
 	public static function save_settings() {
 		if ( ! self::can_manage() ) {
@@ -338,13 +235,6 @@ final class Pencil_Client {
 		}
 		check_admin_referer( 'pencil_save_settings' );
 		$group = isset( $_POST['pencil_group'] ) ? sanitize_key( wp_unslash( $_POST['pencil_group'] ) ) : '';
-		if ( 'focus' === $group ) {
-			update_option( self::TOOLBAR_OPTION, ! empty( $_POST['focus_toolbar'] ) ? '1' : '0', true );
-			update_option( self::WEBSITE_OPTION, ! empty( $_POST['focus_website'] ) ? '1' : '0', true );
-		}
-		if ( 'access' === $group ) {
-			Pencil_Access::save_from_post();
-		}
 		if ( 'view' === $group ) {
 			if ( ! empty( $_POST['show_hidden'] ) ) {
 				update_user_meta( get_current_user_id(), Pencil_Plugin::SHOW_HIDDEN_META, '1' );

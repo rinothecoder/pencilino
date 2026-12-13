@@ -59,8 +59,9 @@ final class Pencil_Comments {
 		}
 	}
 
+	/** Whether the current visitor may comment: Comment is on for them under Features, Access. */
 	public static function can_comment() {
-		return Pencil_Plugin::can_edit();
+		return is_user_logged_in() && Pencil_Access::can( 'comment' ) && Pencil_Plugin::is_default_language();
 	}
 
 	public static function register_routes() {
@@ -223,6 +224,12 @@ final class Pencil_Comments {
 		}
 		$values['comment_id'] = $wpdb->insert_id;
 		$values['resolved_at'] = null;
+		/**
+		 * Fires after a comment is saved on the website.
+		 *
+		 * @param array $values The saved comment.
+		 */
+		do_action( 'pencilino_comment_created', $values );
 		return new WP_REST_Response( self::serialise( (object) $values ), 201 );
 	}
 

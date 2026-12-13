@@ -64,7 +64,7 @@ final class Pencil_AI_Instructions {
 			'mobile'      => array(
 				'title'       => __( 'Mobile', 'pencilino' ),
 				'problem'     => __( 'AI-built sections often look fine on a desktop and break on a phone.', 'pencilino' ),
-				'lead'        => __( 'Every section works from 360 px wide, and the mobile menu works with touch and keyboard. The focus outline stays visible and animations respect visitors who want less motion.', 'pencilino' ),
+				'lead'        => __( 'Every section works from 360 px wide, and the mobile menu works with touch and keyboard. The focus outline stays visible, animations respect visitors who want less motion, text keeps enough contrast, and forms and images get labels and alt text.', 'pencilino' ),
 				'placeholder' => __( 'Example: Use the breakpoints 768 px and 1200 px.', 'pencilino' ),
 				'headings'    => array( 'Mobile and accessibility' ),
 			),

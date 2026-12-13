@@ -14,7 +14,9 @@ Pencilino is made for custom WordPress themes built by an AI coding agent such a
 - Images sit in fixed frames, so a new image never breaks the layout.
 - Content from other plugins (WordPress, ACF, JetEngine, WooCommerce) opens its own edit screen in a popup, with the clicked field highlighted.
 - Private comments with pins and an inbox.
-- Focus mode: a simple top bar and a start on the website for the users you choose.
+- Access per person: Edit content, Comment, Focus mode and Dev mode, with comment-only access for clients who should only give feedback.
+- Focus mode: people start on the website instead of the dashboard, with a cleaner top bar.
+- Notifications: email the people you choose about edits and comments.
 
 **For you as the developer**
 

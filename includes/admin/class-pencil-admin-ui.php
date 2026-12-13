@@ -52,31 +52,4 @@ final class Pencil_Admin_UI {
 		echo '<span class="pencil-setting-switch"><input type="checkbox" name="' . esc_attr( $name ) . '" value="1" role="switch" aria-label="' . esc_attr( $label ) . '"' . checked( (bool) $checked, true, false ) . '><span class="pencil-setting-switch__track" aria-hidden="true"></span></span>';
 	}
 
-	/**
-	 * The search box and list that add users to Focus mode or Dev mode. focus.js drives it.
-	 *
-	 * @param string               $nonce_action Nonce action for the AJAX calls.
-	 * @param array                $users        The chosen users, as JSON for the script.
-	 * @param string               $list_label   Accessible label of the chosen list.
-	 * @param array<string,string> $extra        Extra data attributes, such as the AJAX actions.
-	 * @return void
-	 */
-	public static function user_picker( $nonce_action, $users, $list_label, $extra = array() ) {
-		$attrs = '';
-		foreach ( $extra as $name => $value ) {
-			$attrs .= ' ' . esc_attr( $name ) . '="' . esc_attr( $value ) . '"';
-		}
-		?>
-		<div class="pencil-focus" data-pencil-focus<?php echo $attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts above. ?> data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( $nonce_action ) ); ?>" data-users="<?php echo esc_attr( wp_json_encode( $users ) ); ?>">
-			<span class="pencil-focus__saved" data-focus-saved role="status"><?php esc_html_e( 'Saved', 'pencilino' ); ?></span>
-			<div class="pencil-focus__finder">
-				<input type="text" data-focus-search role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" placeholder="<?php esc_attr_e( 'Search users by name or email', 'pencilino' ); ?>" aria-label="<?php esc_attr_e( 'Search users', 'pencilino' ); ?>">
-				<ul class="pencil-focus__results" data-focus-results role="listbox" hidden></ul>
-			</div>
-			<p class="pencil-focus__none" data-focus-none hidden><?php esc_html_e( 'No users yet. Search above to add someone.', 'pencilino' ); ?></p>
-			<p class="pencil-focus__count" data-focus-count hidden></p>
-			<ul class="pencil-focus__chosen" data-focus-chosen aria-label="<?php echo esc_attr( $list_label ); ?>"></ul>
-		</div>
-		<?php
-	}
 }

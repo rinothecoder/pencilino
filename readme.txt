@@ -2,9 +2,9 @@
 Contributors: rinodeboer
 Tags: frontend editing, ai, custom theme, content editing, client editing
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.8
+Stable tag: 2.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,9 @@ It is made for custom WordPress themes built by an AI coding agent such as Codex
 * Images sit in fixed frames, so a new image never breaks the layout
 * Content from other plugins (WordPress, ACF, JetEngine, WooCommerce) opens its own edit screen in a popup, with the clicked field highlighted
 * Private comments on any part of the page, with pins and an inbox
-* **Focus mode** for the users you choose: a simple top bar and a start on the website instead of the dashboard
+* **Access per person**: choose who may edit content, who may only comment, and who gets Focus mode or Dev mode
+* **Focus mode**: people start on the website instead of the dashboard, with a cleaner top bar
+* **Notifications**: email the people you choose about edits and comments, bundled if you like
 
 **For you as the developer**
 
@@ -58,7 +60,7 @@ No. Pencilino works with a theme that was built to use its helpers. Sites built 
 
 = Who can edit content? =
 
-Administrators and Editors by default. Choose other roles under **Pencilino → Features → Access**. For clients, pick them under **Focus mode** for a simpler dashboard. Developers can use the `pencilino_can_edit` filter for custom rules.
+Administrators always. Add anyone else under **Pencilino → Features → Access** and choose per person: Edit content, Comment, Focus mode and Dev mode. Developers can use the `pencilino_can_edit` filter for custom rules.
 
 = Does Pencilino make my website slower? =
 
@@ -81,6 +83,29 @@ Yes. Each field has a stable ID, and a saved value always wins over the theme's 
 Install Pencilino from WordPress.org and activate it. Pencilino asks you to deactivate the old version: click the button, then delete "Pencilino by Rino". Your content, change log and comments stay. Users with the old Clients role become Editors with Focus mode.
 
 == Changelog ==
+
+= 2.4.3 =
+* Improved: SEO plugins now get the rendered page text on every published page, also when the editor holds a long text. The editor text is left out of that page text, so nothing is counted twice. The 300-word limit is gone.
+
+= 2.4.2 =
+* New: All in One SEO now also gets the text of the rendered page in its content analysis, like Rank Math, Yoast SEO and SEOPress. Nothing is saved in the All in One SEO settings.
+
+= 2.4.1 =
+* Improved: the checks at the end of the AI instructions now also cover contrast, form labels and icon button names, so agents check them before they finish a theme change.
+
+= 2.4.0 =
+* Fixed: Rank Math, Yoast SEO and SEOPress now also get the text of the rendered page when the editor holds only a short description (300 words or less), for example on products, properties or team members. Before, this only worked when the editor was completely empty, so their content checks scored those pages on the short description alone.
+* New: Access is now set per person instead of per role. Each person gets four switches: Edit content, Comment, Focus mode and Dev mode. Administrators are always on the list and can always edit and comment.
+* New: comment-only access. People with Comment but not Edit content see a Comment button and can pin feedback without changing anything.
+* New: Notifications. Choose who gets an email when someone edits content or leaves a comment, bundled into one email every 6 hours if you like. Pencilino checks whether your website has an SMTP plugin to send email, and has a test button.
+* Changed: Focus mode and Dev mode are set per person under Access, so their own panels are gone. Dev mode is no longer limited to administrators.
+* Updating is safe: everyone who had access through their role, and everyone with Focus mode or Dev mode, is added to the new list automatically.
+
+= 2.3.10 =
+* Improved: the AI instructions now say how to lay out Quick Edit inputs for admin columns: one block in the left column, short labels, same alignment as the core fields.
+
+= 2.3.9 =
+* New: the AI instructions tell agents to give custom post types one or two admin columns by default, and to make the simple ones editable in Quick Edit.
 
 = 2.3.8 =
 * New: SEOPress now gets the text of the rendered page, so its word count and content checks work on Pencilino pages, like Rank Math and Yoast SEO. SEOPress no longer shows a false warning about too little text.

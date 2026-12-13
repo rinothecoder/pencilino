@@ -38,6 +38,9 @@
 	}
 
 	const modeButtons = Array.from( popup.querySelectorAll( '[data-pencil-mode]' ) );
+	// What this person may do, as set under Features, Access.
+	const canEdit = window.pencilEditor.canEdit !== false;
+	const canComment = window.pencilEditor.canComment !== false;
 	const commentEditor = popup.querySelector( '[data-pencil-comment-editor]' );
 	const commentInput = popup.querySelector( '[data-pencil-comment-input]' );
 	const managedEditor = popup.querySelector( '[data-pencil-managed-editor]' );
@@ -458,7 +461,7 @@
 
 		selectedField = field;
 		popupLabel.textContent = targetLabel( field );
-		modeButtons.forEach( button => { button.hidden = button.dataset.pencilMode === 'edit' && ! field.matches( '[data-pencil-field], [data-pencil-managed]' ); } );
+		modeButtons.forEach( button => { button.hidden = button.dataset.pencilMode === 'edit' ? ( ! canEdit || ! field.matches( '[data-pencil-field], [data-pencil-managed]' ) ) : ! canComment; } );
 		commentInput.value = '';
 		if ( ! commentTarget ) { commentTarget = anchorTarget( field ); }
 		popupMode = 'edit';
@@ -922,7 +925,8 @@
 	} );
 	const selectableTarget = ( element ) => {
 		if ( ! ( element instanceof Element ) || element.closest( '.pencil-ui, #wpadminbar, .media-modal, .media-modal-backdrop, script, style, iframe' ) ) { return null; }
-		return element.closest( '[data-pencil-field]' ) || element.closest( '[data-pencil-managed]' ) || element;
+		// Without comments, only editable content can be picked.
+		return element.closest( '[data-pencil-field]' ) || element.closest( '[data-pencil-managed]' ) || ( canComment ? element : null );
 	};
 
 	const targetLabel = ( element ) => {
