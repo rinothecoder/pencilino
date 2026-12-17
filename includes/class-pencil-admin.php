@@ -25,6 +25,7 @@ final class Pencil_Admin {
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'redirect_legacy_slug' ), 1 );
 		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'menu_icon_css' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 	}
 
@@ -45,10 +46,21 @@ final class Pencil_Admin {
 	}
 
 	/**
+	 * Draw the menu icon with a CSS mask so it takes the admin colour scheme colours.
+	 *
+	 * @return void
+	 */
+	public static function menu_icon_css() {
+		$url = esc_url_raw( add_query_arg( 'ver', filemtime( PENCIL_PLUGIN_PATH . 'admin/img/pencilino-menu-icon.svg' ), PENCIL_PLUGIN_URL . 'admin/img/pencilino-menu-icon.svg' ) );
+		$css = '#adminmenu .toplevel_page_' . self::MENU_SLUG . ' div.wp-menu-image:before{content:"";display:block;box-sizing:content-box;width:20px;height:20px;margin:7px auto;padding:0;background-color:currentColor;-webkit-mask:url("' . $url . '") center/20px 20px no-repeat;mask:url("' . $url . '") center/20px 20px no-repeat;}';
+		wp_add_inline_style( 'admin-menu', $css );
+	}
+
+	/**
 	 * Add the Pencilino top-level menu.
 	 *
-	 * The icon is passed as a data URI so WordPress recolours it to match the
-	 * user's admin colour scheme.
+	 * The icon itself is drawn with a CSS mask (see menu_icon_css) so it follows
+	 * the user's admin colour scheme.
 	 *
 	 * @return void
 	 */
@@ -56,16 +68,13 @@ final class Pencil_Admin {
 		if ( ! Pencil_Client::can_manage() ) {
 			return;
 		}
-		$svg  = file_get_contents( PENCIL_PLUGIN_PATH . 'admin/img/pencil-icon-white.svg' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-		$icon = 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
-
 		self::$page_hook = add_menu_page(
 			__( 'Pencilino', 'pencilino' ),
 			__( 'Pencilino', 'pencilino' ),
 			'manage_options',
 			self::MENU_SLUG,
 			array( __CLASS__, 'render_page' ),
-			$icon,
+			'none',
 			58
 		);
 	}

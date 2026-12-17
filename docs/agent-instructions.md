@@ -50,6 +50,8 @@ Then split the static template into maintainable WordPress theme files, enqueue 
 
 The agent needs access to the complete WordPress project, not only a screenshot or isolated HTML file. It also needs a way to create pages, configure WordPress, and import Media Library files through WP-CLI, an API, an integration, or the WordPress admin.
 
+Build the theme on the website itself, through your connection to it. Write every theme file, template and asset to the website, never to a folder on the user's computer, not even the folder you are working in. Files the user gives you, such as an HTML design, are source material: only read them, and do not save the theme or converted files next to them. If you cannot write to the website, stop and tell the user instead of saving the files locally.
+
 If optional installed skills are relevant to the task, name the ones you propose to use and ask the user before applying them.
 
 ### Ask which plugins to use
@@ -721,23 +723,25 @@ By default, pages are fixed templates with Pencilino fields. Do not build flexib
 
 When the user asks for it:
 
-1. **Check the field plugin first.** Flexible Content is part of ACF Pro and Secure Custom Fields (SCF). It is not part of the free version of ACF.
-   - ACF Pro or SCF is active: use its Flexible Content field.
-   - Only the free ACF is active: tell the user that Flexible Content needs ACF Pro, and that Secure Custom Fields is a free alternative that includes it and keeps their existing ACF fields. Let the user choose. Do not switch plugins without their go-ahead.
-   - No field plugin is active: ask whether they want ACF Pro (paid) or Secure Custom Fields (free), and install the one they pick.
-   - Never imitate flexible sections with Pencilino fields, copies of a template, or Gutenberg blocks.
+1. **Choose how the sections are stored.**
+   - ACF Pro or Secure Custom Fields (SCF) is already active: use its Flexible Content field.
+   - Otherwise build the sections yourself with your own fields, using the rules in Custom fields on the edit screen. This is the default and needs no plugin. Do not install a field plugin and do not push the user towards one unless they ask for it.
+   - Do not imitate flexible sections with copies of a template or with Gutenberg blocks.
 2. **Ask which section types they need**, unless they already said so (for example text and image, text only, FAQ, call to action). Build only those. A new section type later is a new layout in the field plus its markup where the other section types live.
 3. **Keep the fixed parts fixed.** The header, footer and the parts of the page the user did not ask to make flexible (often the hero) stay Pencilino fields. Only the area the client builds gets the flexible field.
 4. **Place the flexible area where the user asks for it.** There are two setups, and a site can use both:
    - **A full flexible page:** a page template such as "Flexible sections" that any page can pick in the editor. The client builds the whole page from sections, below any fixed parts the user wants on every flexible page (often a hero).
    - **A flexible area in an existing template:** below or between fixed sections the user names, for example under the hero and team section of the About page. The fixed sections stay as they are.
-   Use one field group with one Flexible Content field named `sections`, and add a location rule for every template or page that has a flexible area, so the same section types work everywhere. Create the field group in ACF or SCF itself, like any other field group on the site, not in theme code.
+   Use one field group with one field named `sections`, and show it on every template or page that has a flexible area, so the same section types work everywhere. With ACF or SCF, create the field group in the plugin itself, like any other field group on the site, with a location rule per template. With your own fields, the field group lives in a snippet like every other field group (see Site functionality outside the theme), never in theme code.
 5. **Keep the section types in one place.** When only one template has a flexible area, the section types stay in that template. As soon as a second template gets one, move the loop with all section types into one part, `template-parts/flexible-sections.php`, and load it in every template with a flexible area, so each section type exists once.
 6. **Build every section type** with the design system classes so every section matches the rest of the site. Layout fields hold content (text, image, link, a repeater for items such as FAQ questions). Add choices such as image left or right only when the user asks for them. The design stays the theme's.
-7. **Mark each section as one managed region** with provider `acf`, the page's `edit_url` and `field` set to `acf:sections`. This is the exception to wrapping the smallest value: Pencilino cannot point at one row of a Flexible Content field yet, so a sub field name would outline the same field in the first matching section, not the one that was clicked.
-8. **Fail quietly.** Skip a layout the theme does not know and a section without content. The page still works when Pencilino is switched off, because the content comes straight from ACF or SCF.
-9. **Verify** by adding, removing and reordering sections in the edit screen and checking the result on the front end. In edit mode, clicking a section must open the edit screen with the sections field outlined.
-10. **Tell the user in plain words** which section types the client can use, and that a new type needs a developer or an agent.
+7. **With your own fields, build it as one repeater.** Save all sections as one ordered array in one meta key, `sections`. Every row has a `layout` value (the section type) plus the fields of that type. The editor adds a section by choosing a type, and a row shows only the fields of its own type. Rows can be dragged, moved up and down, duplicated, collapsed and deleted, like the repeaters described in Custom fields on the edit screen. Name every input `sections[<row>][<field>]`, keep those names stable, renumber the rows on save and drop empty rows. Register the meta, check the nonce and the capability, and sanitize by type like any other field. Read the array straight from post meta in the template, so the saved sections keep showing when the snippet or Pencilino is switched off.
+8. **Mark each section as one managed region.** This is the exception to wrapping the smallest value: a section is one region.
+   - ACF or SCF: provider `acf`, the page's `edit_url` and `field` set to `acf:sections`. Pencilino cannot point at one row of a Flexible Content field yet, so a sub field name would outline the same field in the first matching section, not the one that was clicked.
+   - Your own fields: provider `wordpress`, the page's `edit_url` and `field` set to `name:sections[<row>][<first field of the row>]`, using the row's own index. The name is unique per row, so the clicked section is the one that gets outlined.
+9. **Fail quietly.** Skip a layout the theme does not know and a section without content. The page still works when Pencilino is switched off.
+10. **Verify** by adding, removing and reordering sections in the edit screen and checking the result on the front end, also after a save and reload. In edit mode, clicking a section must open the edit screen with that section's field outlined.
+11. **Tell the user in plain words** which section types the client can use, and that a new type needs a developer or an agent.
 
 ## Content in the block editor (Gutenberg)
 

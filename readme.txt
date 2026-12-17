@@ -4,7 +4,7 @@ Tags: frontend editing, ai, custom theme, content editing, client editing
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.3
+Stable tag: 2.4.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,13 @@ Yes. Each field has a stable ID, and a saved value always wins over the theme's 
 Install Pencilino from WordPress.org and activate it. Pencilino asks you to deactivate the old version: click the button, then delete "Pencilino by Rino". Your content, change log and comments stay. Users with the old Clients role become Editors with Focus mode.
 
 == Changelog ==
+
+= 2.4.5 =
+* Improved: new Pencilino menu icon (a pencil and ruler) that follows your admin colour scheme.
+
+= 2.4.4 =
+* Improved: the flexible sections instructions no longer require ACF Pro or Secure Custom Fields. By default the agent now builds flexible sections with its own fields (one repeater with a section type per row), and it only uses Flexible Content when ACF Pro or Secure Custom Fields is already active.
+* Improved: the starter and conversion prompts now say that the theme is built on the website through the MCP connection, and that the agent must never write theme files to a folder on your computer. Your HTML files are only read. The AI instructions say the same.
 
 = 2.4.3 =
 * Improved: SEO plugins now get the rendered page text on every published page, also when the editor holds a long text. The editor text is left out of that page text, so nothing is counted twice. The 300-word limit is gone.
